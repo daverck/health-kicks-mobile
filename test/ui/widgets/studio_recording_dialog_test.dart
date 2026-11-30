@@ -505,5 +505,42 @@ void main() {
       final colorAt100 = StudioRecordingGauge.computeProgressColor(1.0);
       expect(colorAt100.toARGB32(), const Color(0xFF10B981).toARGB32());
     });
+
+    testWidgets('StudioRecordingGauge countdown transitions color Red -> Orange -> Green', (tester) async {
+      Future<void> pumpCountdownStep(int step) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: StudioRecordingGauge(
+                state: StudioActiveState.countdown,
+                countdownStep: step,
+                totalCountdownSteps: 3,
+                elapsedRecordingSec: 0,
+                targetDurationSec: 5,
+                samplesCollected: 0,
+              ),
+            ),
+          ),
+        );
+      }
+
+      await pumpCountdownStep(1);
+      var indicator = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
+      var stepText = tester.widget<Text>(find.byKey(const Key('countdown_step_text')));
+      expect(indicator.color?.toARGB32(), Colors.redAccent.toARGB32());
+      expect(stepText.style?.color?.toARGB32(), Colors.redAccent.toARGB32());
+
+      await pumpCountdownStep(2);
+      indicator = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
+      stepText = tester.widget<Text>(find.byKey(const Key('countdown_step_text')));
+      expect(indicator.color?.toARGB32(), Colors.orangeAccent.toARGB32());
+      expect(stepText.style?.color?.toARGB32(), Colors.orangeAccent.toARGB32());
+
+      await pumpCountdownStep(3);
+      indicator = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
+      stepText = tester.widget<Text>(find.byKey(const Key('countdown_step_text')));
+      expect(indicator.color?.toARGB32(), const Color(0xFF10B981).toARGB32());
+      expect(stepText.style?.color?.toARGB32(), const Color(0xFF10B981).toARGB32());
+    });
 });
 }

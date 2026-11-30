@@ -56,6 +56,13 @@ class StudioRecordingGauge extends StatelessWidget {
     switch (state) {
       case StudioActiveState.countdown:
         final remainingSteps = totalCountdownSteps - countdownStep + 1;
+        final colorProgress = totalCountdownSteps > 1
+            ? ((countdownStep - 1) / (totalCountdownSteps - 1)).clamp(0.0, 1.0)
+            : 1.0;
+        final countdownColor = computeProgressColor(
+          colorProgress,
+          greenThreshold: 1.0,
+        );
         return Column(
           children: [
             Text(
@@ -73,7 +80,7 @@ class StudioRecordingGauge extends StatelessWidget {
                     value: countdownStep / totalCountdownSteps,
                     strokeWidth: 6,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    color: Colors.amber.shade700,
+                    color: countdownColor,
                   ),
                 ),
                 Text(
@@ -81,7 +88,7 @@ class StudioRecordingGauge extends StatelessWidget {
                   key: const Key('countdown_step_text'),
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.amber.shade800,
+                    color: countdownColor,
                   ),
                 ),
               ],
