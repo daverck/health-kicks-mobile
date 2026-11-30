@@ -13,8 +13,10 @@ on:
 
 jobs:
   build-aab:
-    name: Build Signed Release AAB
+    name: Build Signed Release AAB & APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Code
@@ -74,6 +76,21 @@ jobs:
             --android-project-arg requireReleaseSigning=true \
             $EXTRA_ARGS
 
+      - name: Build Signed Obfuscated APK
+        env:
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+        run: |
+          EXTRA_ARGS=""
+          if [ -n "$BUILD_NUMBER" ]; then
+            EXTRA_ARGS="--build-number=$BUILD_NUMBER"
+          fi
+          flutter build apk --release \
+            --obfuscate \
+            --split-debug-info=build/app/outputs/symbols \
+            --android-project-arg requireReleaseSigning=true \
+            $EXTRA_ARGS
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/healthkicks-mobile.apk
+
       - name: Clean Up Signing Credentials
         if: always()
         run: rm -f android/upload-keystore.jks android/key.properties
@@ -85,9 +102,25 @@ jobs:
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: healthkicks-android-apk
+          path: build/app/outputs/flutter-apk/healthkicks-mobile.apk
+          if-no-files-found: error
+
       - name: Upload Debug Symbols Artifact
         uses: actions/upload-artifact@v4
         with:
           name: healthkicks-android-symbols
           path: build/app/outputs/symbols
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/app/outputs/flutter-apk/healthkicks-mobile.apk
+            build/app/outputs/bundle/release/app-release.aab
