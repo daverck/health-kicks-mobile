@@ -58,7 +58,7 @@ class UnifiedActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appLocalizationsOf(context);
 
     // Resolve event type, timestamp, fall flag, and confidence
     final String rawEventType = hitlItem?.detectedLabel ??

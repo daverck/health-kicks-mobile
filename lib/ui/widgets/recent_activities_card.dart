@@ -42,7 +42,7 @@ class _RecentActivitiesCardState extends State<RecentActivitiesCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appLocalizationsOf(context);
 
     final hitlList = widget.hitlItems ?? const [];
 

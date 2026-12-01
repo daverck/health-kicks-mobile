@@ -24,7 +24,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
   bool _isDeleting = false;
 
   Future<void> _handleDeleteAccount() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appLocalizationsOf(context);
     final theme = Theme.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
@@ -119,7 +119,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     }
 
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

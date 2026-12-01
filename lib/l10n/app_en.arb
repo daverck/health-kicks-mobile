@@ -1,0 +1,177 @@
+{
+  "@@locale": "en",
+  "appName": "HealthKicks Mobile",
+  "loading": "Loading…",
+  "save": "Save",
+  "cancel": "Cancel",
+  "close": "Close",
+  "retry": "Retry",
+  "refresh": "Refresh",
+  "confirm": "Confirm",
+  "viewAll": "View all",
+  "connected": "Connected",
+  "disconnected": "Disconnected",
+  "status": "Status",
+  "details": "Details",
+  "error": "Error",
+  "success": "Success",
+  "active": "Active",
+  "inactive": "Inactive",
+  "loginTitle": "Sign In",
+  "loginSubtitle": "Access your HealthKicks space",
+  "emailLabel": "Email address",
+  "passwordLabel": "Password",
+  "loginButton": "Sign In",
+  "logout": "Log Out",
+  "dangerZone": "DANGER ZONE",
+  "deleteAccount": "Delete account",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmMessage": "This action is irreversible. Your profile data, step history, fall alerts, and emergency contacts will be permanently deleted. Already anonymized sensor data will be dissociated from your identity.",
+  "deleteAccountConfirmButton": "Delete permanently",
+  "deleteAccountSuccess": "Your account was successfully deleted.",
+  "deleteAccountError": "Failed to delete account.",
+  "sessionChecking": "Checking session...",
+  "invalidCredentials": "Invalid email or password.",
+  "dashboardTitle": "Gateway Dashboard",
+  "bluetoothCardTitle": "Bluetooth Low Energy",
+  "cloudCardTitle": "AWS IoT Core Cloud",
+  "testHaptic": "Haptic Test",
+  "testHapticDesc": "Trigger a vibrotactile pulse",
+  "studioSessionButton": "Studio Session",
+  "hapticSuccess": "Vibration sent successfully",
+  "stepsToday": "Steps today",
+  "stepsGoal": "Goal: {goal} steps",
+  "@stepsGoal": {
+    "description": "Daily step goal label with target step count",
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "cadence": "Cadence",
+  "spmUnit": "SPM",
+  "stepsHistory": "Pedometer History",
+  "syncSteps": "Sync steps",
+  "stepsSyncSuccess": "Steps synchronized successfully",
+  "recentActivities": "Recent activities",
+  "waitingDetections": "Waiting for detections...",
+  "fallBadge": "FALL",
+  "settingsTitle": "Settings",
+  "bluetoothAndCloud": "BLUETOOTH & CLOUD",
+  "bluetoothFootwear": "Connected footwear (BLE)",
+  "cloudIot": "Cloud Gateway (AWS IoT)",
+  "scanBle": "Scan",
+  "disconnectBle": "Disconnect",
+  "reconnectMqtt": "Reconnect Cloud",
+  "inactivitySection": "PROLONGED INACTIVITY REMINDER",
+  "inactivityTitle": "Prolonged inactivity reminder",
+  "inactivityDesc": "Discreetly vibrates the shoe after a long period of sitting without walking",
+  "inactivityThreshold": "Duration before alert: {minutes} minutes",
+  "@inactivityThreshold": {
+    "description": "Inactivity alert delay before triggering",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "inactivityCooldown": "Repeat delay: {minutes} minutes",
+  "@inactivityCooldown": {
+    "description": "Cooldown delay between repeated inactivity reminders",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sensorCalibrationSection": "SENSOR CALIBRATION",
+  "sensorCalibrationTitle": "Tilt Calibration",
+  "sensorCalibrationDesc": "Recalibrate IMU sensor for optimal step counting and orientation",
+  "calibrateAction": "Calibrate",
+  "appearanceTheme": "APPEARANCE & THEME",
+  "themeTitle": "Application theme",
+  "themeDesc": "Choose light, dark, or automatic system theme.",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageRegion": "LANGUAGE & REGION",
+  "languageTitle": "Application language",
+  "languageDesc": "Select your preferred display language.",
+  "systemInfo": "SYSTEM INFORMATION",
+  "firmwareUpdate": "Firmware update (OTA)",
+  "eventLogsTitle": "Event Logs",
+  "clearLogs": "Clear logs",
+  "exportLogs": "Export by email",
+  "studioTitle": "Studio Recording Session",
+  "studioSubtitle": "High-frequency 54 Hz biomechanical capture",
+  "studioActivityType": "Activity type",
+  "studioStartRecording": "Start recording",
+  "studioCountdown": "Get ready: {step}/3",
+  "@studioCountdown": {
+    "description": "Studio preparation countdown step out of 3",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "studioRecording": "Recording in progress...",
+  "studioTransmitting": "Syncing biomechanical telemetry...",
+  "studioSuccess": "Capture completed successfully!",
+  "customActivityLabel": "Other / Custom",
+  "evtFallForward": "Forward fall",
+  "evtFallBackward": "Backward fall",
+  "evtFallLateral": "Lateral fall",
+  "evtFallRecovery": "Recovered fall",
+  "evtStandUp": "Standing up",
+  "evtFallGeneric": "Fall",
+  "evtFallDetected": "Fall detected",
+  "evtFreeFall": "Free fall (high impact)",
+  "evtHighImpact": "High impact",
+  "evtStumbleRecover": "Stumble recovered",
+  "evtProlongedImmobility": "Prolonged immobility",
+  "evtInactivityAlert": "Inactivity reminder",
+  "evtWalk": "Walking",
+  "evtRun": "Running",
+  "evtStairs": "Stairs",
+  "evtStairsUp": "Stairs (Ascent)",
+  "evtStairsDown": "Stairs (Descent)",
+  "evtCalibration": "Sensor calibration",
+  "evtIdle": "Idle",
+  "evtSitDown": "Seated",
+  "evtLyingSupine": "Lying supine",
+  "evtLyingProne": "Lying prone",
+  "evtLyingLateral": "Lying lateral",
+  "evtLieDown": "Lie down (Transition)",
+  "evtJump": "Jump",
+  "evtActivityTransition": "Activity transition",
+  "studioGaugePrepare": "Get ready: 3... 2... 1...",
+  "studioGaugeVibrateHint": "The shoe vibrates to pace the start.",
+  "studioGaugeRecording": "🔴 Recording in progress...",
+  "studioGaugePerformGesture": "Perform the requested gesture until the bar completes.",
+  "studioGaugeSyncing": "⚡ Synchronizing biomechanical data...",
+  "studioGaugeTransferringFrames": "Transferring {count} high-frequency frames...",
+  "@studioGaugeTransferringFrames": {
+    "description": "Status shown while transferring collected IMU frames",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioGaugeReceivingFrames": "Receiving high-frequency frames via BLE...",
+  "studioGaugeSuccess": "✅ Capture completed successfully!",
+  "studioGaugeSamplesSynced": "{count} samples synchronized.",
+  "@studioGaugeSamplesSynced": {
+    "description": "Summary of synchronized IMU samples after Studio capture",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioGaugeCancelled": "Session cancelled",
+  "studioGaugeErrorTitle": "Studio Error",
+  "studioGaugeErrorFallback": "An error occurred during capture."
+}

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Current lifecycle state of an active Studio recording session.
 enum StudioActiveState {
@@ -52,6 +53,7 @@ class StudioRecordingGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     switch (state) {
       case StudioActiveState.countdown:
@@ -66,7 +68,7 @@ class StudioRecordingGauge extends StatelessWidget {
         return Column(
           children: [
             Text(
-              'Préparez-vous : 3... 2... 1...',
+              l10n.studioGaugePrepare,
               style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
@@ -95,7 +97,7 @@ class StudioRecordingGauge extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'La chaussure vibre pour cadencer le départ.',
+              l10n.studioGaugeVibrateHint,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -121,7 +123,7 @@ class StudioRecordingGauge extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '🔴 Enregistrement en cours...',
+                  l10n.studioGaugeRecording,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.redAccent.shade700,
@@ -149,7 +151,7 @@ class StudioRecordingGauge extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Effectuez le geste demandé jusqu\'à la fin de la barre.',
+              l10n.studioGaugePerformGesture,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -166,15 +168,15 @@ class StudioRecordingGauge extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '⚡ Synchronisation des données biomécaniques...',
+              l10n.studioGaugeSyncing,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             Text(
               samplesCollected > 0
-                  ? 'Transfert de $samplesCollected trames haute fréquence...'
-                  : 'Réception des trames haute fréquence via BLE...',
+                  ? l10n.studioGaugeTransferringFrames(samplesCollected)
+                  : l10n.studioGaugeReceivingFrames,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -187,7 +189,7 @@ class StudioRecordingGauge extends StatelessWidget {
             const Icon(Icons.check_circle, color: Colors.green, size: 54),
             const SizedBox(height: 12),
             Text(
-              '✅ Capture terminée avec succès !',
+              l10n.studioGaugeSuccess,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -196,7 +198,7 @@ class StudioRecordingGauge extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '$samplesCollected échantillons synchronisés.',
+              l10n.studioGaugeSamplesSynced(samplesCollected),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -209,7 +211,7 @@ class StudioRecordingGauge extends StatelessWidget {
             const Icon(Icons.cancel_outlined, color: Colors.orange, size: 50),
             const SizedBox(height: 12),
             Text(
-              'Session annulée',
+              l10n.studioGaugeCancelled,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.orange.shade800,
@@ -224,7 +226,7 @@ class StudioRecordingGauge extends StatelessWidget {
             const Icon(Icons.error_outline, color: Colors.redAccent, size: 50),
             const SizedBox(height: 12),
             Text(
-              'Erreur Studio',
+              l10n.studioGaugeErrorTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.redAccent.shade700,
@@ -232,7 +234,7 @@ class StudioRecordingGauge extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              errorMessage ?? 'Une erreur est survenue lors de la capture.',
+              errorMessage ?? l10n.studioGaugeErrorFallback,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),

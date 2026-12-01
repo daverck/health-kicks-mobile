@@ -45,7 +45,7 @@ class ActivityVisualMeta {
     String rawEventType, {
     bool isFall = false,
   }) {
-    final l10n = context != null ? AppLocalizations.of(context) : null;
+    final l10n = context != null ? appLocalizationsOf(context) : null;
     final normalized = rawEventType.toLowerCase().trim();
 
     String tr(String key, String fallback) {

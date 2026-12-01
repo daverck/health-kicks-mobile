@@ -139,7 +139,7 @@ class DetectionEvent {
 
   /// User-friendly localized label for the event type using current BuildContext.
   String localizedTitle(BuildContext context) {
-    return AppLocalizations.of(context).translateEventType(eventType);
+    return appLocalizationsOf(context).translateEventType(eventType);
   }
 
   /// User-friendly localized label for the event type using given AppLocalizations.
@@ -147,7 +147,8 @@ class DetectionEvent {
     return l10n.translateEventType(eventType);
   }
 
-  static final AppLocalizations _defaultFrenchL10n = AppLocalizations(const Locale('fr'));
+  static final AppLocalizations _defaultFrenchL10n =
+      lookupAppLocalizations(const Locale('fr'));
 
   /// User-friendly localized label for the event type (defaults to French).
   String get formattedTitle {
