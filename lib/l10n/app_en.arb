@@ -173,5 +173,269 @@
   },
   "studioGaugeCancelled": "Session cancelled",
   "studioGaugeErrorTitle": "Studio Error",
-  "studioGaugeErrorFallback": "An error occurred during capture."
+  "studioGaugeErrorFallback": "An error occurred during capture.",
+  "fallAlertTitleAcknowledged": "Assistance confirmed",
+  "fallAlertTitleExhausted": "No contact responded — Call 112",
+  "fallAlertTitleEscalating": "Alert sent to your emergency contacts",
+  "fallAlertTitlePending": "Fall detected — Are you okay?",
+  "fallAlertSecondsUnit": "seconds",
+  "fallAlertPendingDesc": "If you do not respond, an alert will be sent to your emergency contacts.",
+  "fallAlertEscalatingRankTotal": "Alert sent to contact #{rank} of {total} — Waiting for confirmation…",
+  "@fallAlertEscalatingRankTotal": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fallAlertEscalatingRankOnly": "Alert sent to contact #{rank} — Waiting for confirmation…",
+  "@fallAlertEscalatingRankOnly": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "fallAlertEscalatingGeneric": "Alert transmitted — Waiting for confirmation…",
+  "fallAlertDefaultContactName": "A contact",
+  "fallAlertAcknowledgedBy": "Rest assured: {name} has taken charge of your alert",
+  "@fallAlertAcknowledgedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fallAlertExhaustedDesc": "No contact was able to confirm assistance within the allotted time. Contact emergency services immediately.",
+  "fallAlertCloseScreen": "Close screen",
+  "fallAlertImOkayCancel": "I'm okay (Cancel alert)",
+  "fallAlertNeedHelpNow": "I need help now",
+  "fallAlertCall112": "Call 112",
+  "eventsHistoryTitle": "Event History",
+  "eventsFilterAll": "All",
+  "eventsFilterFalls": "Falls / Emergencies",
+  "eventsFilterImpacts": "Impacts",
+  "eventsFilterActivity": "Activity",
+  "eventsEmptyTitle": "No events detected",
+  "eventsEmptySubtitle": "Biomechanical alerts and events recorded for this category will appear here.",
+  "eventsLoadErrorTitle": "Loading error",
+  "eventsLoadErrorFallback": "A network error occurred.",
+  "eventLogsEmptySnack": "The event log is empty.",
+  "eventLogsClearDialogTitle": "Clear logs",
+  "eventLogsClearDialogContent": "Do you really want to clear all events from the local log?",
+  "eventLogsClearConfirm": "Clear",
+  "eventLogsScreenTitle": "Event Log",
+  "eventLogsExportTooltip": "Export by email",
+  "eventLogsClearTooltip": "Clear log",
+  "eventLogsSearchHint": "Search logs...",
+  "eventLogsNoEvents": "No events recorded.",
+  "eventLogsNoFilterMatch": "No logs match the current filter.",
+  "eventLogsLineCopied": "Log line copied!",
+  "eventLogsTotalCount": "Total: {filtered} / {total} events",
+  "@eventLogsTotalCount": {
+    "placeholders": {
+      "filtered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "eventLogsScrollBottom": "Bottom",
+  "stepsHistoryScreenTitle": "Step History",
+  "stepsSyncingSnack": "Synchronizing steps with server...",
+  "stepsSyncSuccessSnack": "Synchronization successful!",
+  "stepsSyncPartialSnack": "Partial or deferred synchronization.",
+  "stepsSyncNowTooltip": "Sync now",
+  "stepsLast7Days": "Last 7 days",
+  "stepsLast30Days": "Last 30 days",
+  "stepsAveragePerDay": "Daily avg",
+  "stepsBestDay": "Best day",
+  "stepsTotalAccumulated": "Cumulative total",
+  "stepsLegendWalk": "Walk",
+  "stepsLegendRun": "Run",
+  "stepsLegendStairs": "Stairs",
+  "stepsLegendOther": "Other",
+  "stepsDailyBreakdown": "Daily breakdown",
+  "stepsCountLabel": "{count} steps",
+  "@stepsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepsWalkCount": "Walk: {count}",
+  "@stepsWalkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepsRunCount": "Run: {count}",
+  "@stepsRunCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepsStairsCount": "Stairs: {count}",
+  "@stepsStairsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepsOtherCount": "Other: {count}",
+  "@stepsOtherCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gatewayBleConnectedTooltip": "Bluetooth connected ({device}, MTU: {mtu})",
+  "@gatewayBleConnectedTooltip": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "mtu": {
+        "type": "int"
+      }
+    }
+  },
+  "gatewayBleScanningTooltip": "Bluetooth: Scanning...",
+  "gatewayBleConnectingTooltip": "Bluetooth: Connecting...",
+  "gatewayBleDisconnectedTooltip": "Bluetooth disconnected",
+  "gatewayMqttConnectedTooltip": "AWS IoT Core: Connected (Port 443 WSS, {region})",
+  "@gatewayMqttConnectedTooltip": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "gatewayMqttDisconnectedTooltip": "AWS IoT Core: Disconnected",
+  "gatewayShoeLabel": "Shoe {deviceId}",
+  "@gatewayShoeLabel": {
+    "placeholders": {
+      "deviceId": {
+        "type": "String"
+      }
+    }
+  },
+  "loginPlatformTagline": "Biomechanical analysis platform & IoT gateway",
+  "loginAuthenticating": "Authenticating...",
+  "loginContinueWithGoogle": "Continue with Google",
+  "loginContinueWithMicrosoft": "Continue with Microsoft / Azure",
+  "settingsAccountSectionHeader": "ACCOUNT & PROFILE",
+  "settingsDefaultUserName": "User",
+  "settingsSystemInfoHeader": "SYSTEM INFORMATION",
+  "settingsMobileAppTitle": "Mobile application",
+  "settingsFirmwareTileTitle": "Connected shoe firmware (ESP32-S3)",
+  "settingsGatewaySectionHeader": "GATEWAY & CONNECTIVITY",
+  "settingsBleConnectedMtu": "Connected (MTU: {mtu})",
+  "@settingsBleConnectedMtu": {
+    "placeholders": {
+      "mtu": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBleScanning": "Scanning...",
+  "settingsBleConnecting": "Connecting...",
+  "settingsTargetDevice": "Target device: {deviceName}",
+  "@settingsTargetDevice": {
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRescanBle": "Re-scan",
+  "settingsCalibrateShoeAttitude": "Calibrate sensor attitude",
+  "settingsMqttGatewayDesc": "WebSockets MQTT SigV4 Gateway (Port 443)",
+  "settingsReconnectCloudMqtt": "Reconnect Cloud MQTT",
+  "settingsFallSensitivityTitle": "Fall detection sensitivity",
+  "settingsFallSensitivitySubtitle": "Adjust the confidence threshold to trigger alerts",
+  "settingsBleSyncedLive": "Synced live with the shoe",
+  "settingsBleSyncOnNextConnect": "Will sync on next BLE connection",
+  "settingsSedentaryAlertTitle": "Sedentary alert",
+  "settingsSedentaryAlertSubtitle": "Subtle shoe vibration after a long period of immobility",
+  "settingsDelayBeforeFirstAlert": "Delay before first alert",
+  "settingsRepeatAlertsTitle": "Repeat alerts",
+  "settingsRepeatAlertsSubtitle": "Vibrates the shoe at regular intervals if you remain seated",
+  "settingsRepeatCooldownLabel": "Repeat delay (Cooldown / Snooze)",
+  "settingsActiveSurveillanceTitle": "Active Surveillance Mode",
+  "settingsActiveSurveillanceSubtitle": "Keeps connection active with screen off for recording and telemetry",
+  "settingsActiveSurveillanceDisabledSnack": "Active Surveillance Mode disabled.",
+  "settingsActiveSurveillanceAndroidOnly": "Keeping the BLE/MQTT gateway active with the screen off is currently limited to Android. iOS is not supported for this mode due to OS background restrictions.",
+  "settingsBatterySmartTitle": "Smart battery management",
+  "settingsBatterySmartDesc": "A persistent notification stays visible while surveillance is active.\nIf the shoe is powered off or out of range for more than 5 minutes, the service stops automatically to save battery.",
+  "settingsFallDetectionHeader": "FALL DETECTION",
+  "settingsInactivityHeader": "PROLONGED INACTIVITY REMINDER",
+  "settingsCalibrationHeader": "SENSOR CALIBRATION (ATTITUDE)",
+  "settingsCalibrationZeroTitle": "Attitude calibration (Zero gravity)",
+  "settingsCalibrationZeroSubtitle": "Recalibrates horizontality and mechanical tilt compensation",
+  "settingsHealthIntegrationsHeader": "HEALTH INTEGRATIONS (CONNECTIVITY)",
+  "healthConnectSubtitleDefault": "Export shoe steps to your health apps (Google Fit, etc.)",
+  "healthConnectSubtitleSynced": "Active • Last sync: {time}",
+  "@healthConnectSubtitleSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthConnectDisabledSnack": "Google Health Connect sync disabled.",
+  "healthConnectAndroidOnlySnack": "Google Health Connect is only available on Android devices.",
+  "healthConnectEnabledSnack": "Google Health Connect sync enabled!",
+  "healthConnectPermissionDeniedSnack": "Permission denied by user.",
+  "healthConnectInstallTitle": "Health Connect required",
+  "healthConnectInstallContent": "Google Health Connect is not installed on this device.\n\nWould you like to open Google Play Store to install it and enable synchronization?",
+  "healthConnectInstallLater": "Later",
+  "healthConnectInstallAction": "Install",
+  "firmwareUpdateScreenTitle": "OTA Firmware Update",
+  "firmwareUpToDateTitle": "Firmware already up to date",
+  "firmwareUpToDateMessage": "The version installed on the shoe ({installed}) is already equal to or newer than the selected cloud release ({cloud}).\n\nDo you want to force re-downloading and flashing this version?",
+  "@firmwareUpToDateMessage": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "cloud": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareForceDownload": "Force download",
+  "firmwareDownloadSuccess": "Binary downloaded successfully ({sizeKb} KB). SHA-256 verified!",
+  "@firmwareDownloadSuccess": {
+    "placeholders": {
+      "sizeKb": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareSha256Mismatch": "Alert: Calculated SHA-256 hash does not match the official digest.",
+  "firmwareDownloadFailed": "Download failed: {error}",
+  "@firmwareDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareNoBleDevice": "No shoe connected via BLE.",
+  "firmwareSelectBinaryPrompt": "Please select or load a binary file.",
+  "firmwareCorruptedSha256": "Cannot flash a binary with a corrupted SHA-256 digest.",
+  "firmwareLaunchOtaButton": "Start OTA Update"
 }

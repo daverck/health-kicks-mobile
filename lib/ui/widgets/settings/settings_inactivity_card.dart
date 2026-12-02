@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../services/ble/ble_footwear_client.dart';
 import '../../../services/inactivity_settings_service.dart';
 
@@ -18,6 +19,7 @@ class SettingsInactivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return ListenableBuilder(
       listenable: inactivityService,
@@ -32,12 +34,12 @@ class SettingsInactivityCard extends StatelessWidget {
                 ? theme.colorScheme.primary
                 : Colors.grey,
           ),
-          title: const Text(
-            'Alerte de sédentarité',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          title: Text(
+            l10n.settingsSedentaryAlertTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: const Text(
-            'Vibration discrète de la chaussure après une longue période d\'immobilité',
+          subtitle: Text(
+            l10n.settingsSedentaryAlertSubtitle,
           ),
           value: inactivityService.isEnabled,
           onChanged: (bool value) async {
@@ -59,10 +61,10 @@ class SettingsInactivityCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Délai avant première alerte',
-                        style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                        l10n.settingsDelayBeforeFirstAlert,
+                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
                       ),
                     ),
                     Container(
@@ -108,12 +110,12 @@ class SettingsInactivityCard extends StatelessWidget {
                   ? theme.colorScheme.primary
                   : Colors.grey,
             ),
-            title: const Text(
-              'Répéter les alertes',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            title: Text(
+              l10n.settingsRepeatAlertsTitle,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            subtitle: const Text(
-              'Fait re-vibrer la chaussure à intervalle régulier si vous restez assis',
+            subtitle: Text(
+              l10n.settingsRepeatAlertsSubtitle,
             ),
             value: inactivityService.isRepeatEnabled,
             onChanged: (bool value) async {
@@ -135,10 +137,10 @@ class SettingsInactivityCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Délai de répétition (Cooldown / Snooze)',
-                          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                          l10n.settingsRepeatCooldownLabel,
+                          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
                         ),
                       ),
                       Container(
@@ -190,8 +192,8 @@ class SettingsInactivityCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     isBleReady
-                        ? 'Synchronisé en direct avec la chaussure'
-                        : 'Sera synchronisé dès la prochaine connexion BLE',
+                        ? l10n.settingsBleSyncedLive
+                        : l10n.settingsBleSyncOnNextConnect,
                     style: TextStyle(
                       fontSize: 11,
                       color: isBleReady ? Colors.green.shade700 : Colors.grey.shade600,

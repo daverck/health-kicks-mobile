@@ -128,7 +128,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Text(
-            'COMPTE & PROFIL',
+            l10n.settingsAccountSectionHeader,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -159,7 +159,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user.name ?? 'Utilisateur',
+                          user.name ?? l10n.settingsDefaultUserName,
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                         ),
                         Text(
@@ -192,7 +192,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.logout, size: 16),
-                    label: const Text('Se déconnecter'),
+                    label: Text(l10n.logout),
                     style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
                     onPressed: _isDeleting ? null : widget.onLogout,
                   ),

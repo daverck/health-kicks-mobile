@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../services/integrations/health_connect_service.dart';
 
 /// Settings widget controlling Google Health Connect synchronization.
@@ -13,6 +14,7 @@ class SettingsHealthConnectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return ListenableBuilder(
       listenable: healthConnectService,
@@ -20,10 +22,10 @@ class SettingsHealthConnectCard extends StatelessWidget {
         final isEnabled = healthConnectService.isEnabled;
         final lastSync = healthConnectService.lastSyncTime;
 
-        String subtitle = 'Exporter les pas de la chaussure vers vos applications de santé (Google Fit, etc.)';
+        String subtitle = l10n.healthConnectSubtitleDefault;
         if (isEnabled && lastSync != null) {
           final timeStr = '${lastSync.toLocal().hour.toString().padLeft(2, '0')}:${lastSync.toLocal().minute.toString().padLeft(2, '0')}';
-          subtitle = 'Actif • Dernière synchro : $timeStr';
+          subtitle = l10n.healthConnectSubtitleSynced(timeStr);
         }
 
         return SwitchListTile(
@@ -49,9 +51,9 @@ class SettingsHealthConnectCard extends StatelessWidget {
                 await healthConnectService.setEnabled(false);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Synchronisation Google Health Connect désactivée.'),
-                      duration: Duration(seconds: 2),
+                    SnackBar(
+                      content: Text(l10n.healthConnectDisabledSnack),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 }
@@ -68,9 +70,9 @@ class SettingsHealthConnectCard extends StatelessWidget {
               } else if (status == HealthConnectInstallationStatus.unsupportedPlatform) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Google Health Connect est réservé aux appareils Android.'),
-                      duration: Duration(seconds: 3),
+                    SnackBar(
+                      content: Text(l10n.healthConnectAndroidOnlySnack),
+                      duration: const Duration(seconds: 3),
                     ),
                   );
                 }
@@ -83,18 +85,18 @@ class SettingsHealthConnectCard extends StatelessWidget {
                 await healthConnectService.setEnabled(true);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Synchronisation Google Health Connect activée !'),
-                      duration: Duration(seconds: 2),
+                    SnackBar(
+                      content: Text(l10n.healthConnectEnabledSnack),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 }
               } else {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Autorisation refusée par l\'utilisateur.'),
-                      duration: Duration(seconds: 3),
+                    SnackBar(
+                      content: Text(l10n.healthConnectPermissionDeniedSnack),
+                      duration: const Duration(seconds: 3),
                     ),
                   );
                 }
@@ -106,28 +108,28 @@ class SettingsHealthConnectCard extends StatelessWidget {
   }
 
   void _showInstallDialog(BuildContext context) {
+    final l10n = appLocalizationsOf(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.get_app_outlined, color: Colors.teal),
-            SizedBox(width: 8),
-            Text('Health Connect requis'),
+            const Icon(Icons.get_app_outlined, color: Colors.teal),
+            const SizedBox(width: 8),
+            Text(l10n.healthConnectInstallTitle),
           ],
         ),
-        content: const Text(
-          'L\'application Google Health Connect n\'est pas installée sur cet appareil.\n\n'
-          'Souhaitez-vous ouvrir le Google Play Store pour l\'installer et activer la synchronisation ?',
+        content: Text(
+          l10n.healthConnectInstallContent,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Plus tard'),
+            child: Text(l10n.healthConnectInstallLater),
           ),
           FilledButton.icon(
             icon: const Icon(Icons.open_in_new, size: 16),
-            label: const Text('Installer'),
+            label: Text(l10n.healthConnectInstallAction),
             onPressed: () async {
               Navigator.of(ctx).pop();
               await healthConnectService.promptInstallHealthConnect();

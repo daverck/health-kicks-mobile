@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../services/ble/ble_connection_manager.dart';
 import '../../services/ble/ble_footwear_client.dart';
 
@@ -30,6 +31,7 @@ class GatewayStatusRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = appLocalizationsOf(context);
     final isBleReady = (bleStatus == BleConnectionStatus.ready || bleStatus == BleConnectionStatus.connected) &&
         (bleClient != null || connectedDevice != null);
     final isBleScanning = bleStatus == BleConnectionStatus.scanning;
@@ -41,15 +43,20 @@ class GatewayStatusRow extends StatelessWidget {
     final IconData bleIcon = isBleReady
         ? Icons.bluetooth_connected
         : (isBleScanning || isBleConnecting ? Icons.bluetooth_searching : Icons.bluetooth_disabled);
+    final resolvedDeviceName = connectedDevice?.platformName.isNotEmpty == true
+        ? connectedDevice!.platformName
+        : targetDeviceId;
     final String bleTooltip = isBleReady
-        ? 'Bluetooth connecté (${connectedDevice?.platformName.isNotEmpty == true ? connectedDevice!.platformName : targetDeviceId}, MTU: $mtu)'
-        : (isBleScanning ? 'Bluetooth : Recherche en cours...' : (isBleConnecting ? 'Bluetooth : Connexion...' : 'Bluetooth déconnecté'));
+        ? l10n.gatewayBleConnectedTooltip(resolvedDeviceName, mtu)
+        : (isBleScanning
+            ? l10n.gatewayBleScanningTooltip
+            : (isBleConnecting ? l10n.gatewayBleConnectingTooltip : l10n.gatewayBleDisconnectedTooltip));
 
     final Color mqttColor = isMqttConnected ? Colors.green : Colors.grey;
     final IconData mqttIcon = isMqttConnected ? Icons.cloud_done : Icons.cloud_off;
     final String mqttTooltip = isMqttConnected
-        ? 'AWS IoT Core : Connecté (Port 443 WSS, $awsRegion)'
-        : 'AWS IoT Core : Déconnecté';
+        ? l10n.gatewayMqttConnectedTooltip(awsRegion)
+        : l10n.gatewayMqttDisconnectedTooltip;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -74,7 +81,7 @@ class GatewayStatusRow extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Chaussure $deviceId',
+                l10n.gatewayShoeLabel(deviceId),
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
               ),
             ],

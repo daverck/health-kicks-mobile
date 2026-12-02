@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../services/background_surveillance_service.dart';
 import '../../../services/ble/ble_footwear_client.dart';
 import '../../../services/fall_sensitivity_settings_service.dart';
@@ -46,6 +47,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,12 +62,12 @@ class SettingsBiomechanicsSection extends StatelessWidget {
                 ? theme.colorScheme.primary
                 : Colors.grey,
           ),
-          title: const Text(
-            'Mode Surveillance Active',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          title: Text(
+            l10n.settingsActiveSurveillanceTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: const Text(
-            'Maintient la connexion active écran éteint pour l\'enregistrement et la télémétrie',
+          subtitle: Text(
+            l10n.settingsActiveSurveillanceSubtitle,
           ),
           value: surveillanceService.isSurveillanceActive,
           onChanged: surveillanceService.isSupported
@@ -73,9 +75,9 @@ class SettingsBiomechanicsSection extends StatelessWidget {
                   await surveillanceService.toggleSurveillance(value);
                   if (context.mounted && !value) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Mode Surveillance Active désactivé.'),
-                        duration: Duration(seconds: 2),
+                      SnackBar(
+                        content: Text(l10n.settingsActiveSurveillanceDisabledSnack),
+                        duration: const Duration(seconds: 2),
                       ),
                     );
                   }
@@ -99,10 +101,10 @@ class SettingsBiomechanicsSection extends StatelessWidget {
                 children: [
                   Icon(Icons.info_outline, color: Colors.amber.shade800, size: 20),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Le maintien de la passerelle BLE/MQTT avec écran éteint est actuellement réservé à Android. iOS n\'est pas supporté pour ce mode en raison des restrictions d\'arrière-plan de l\'OS.',
-                      style: TextStyle(fontSize: 12),
+                      l10n.settingsActiveSurveillanceAndroidOnly,
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
                 ],
@@ -124,7 +126,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Gestion intelligente de la batterie',
+                      l10n.settingsBatterySmartTitle,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -135,8 +137,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Une notification permanente reste visible tant que la surveillance est active.\n'
-                  'Si la chaussure est éteinte ou hors de portée pendant plus de 5 minutes, le service s\'arrête automatiquement pour économiser votre batterie.',
+                  l10n.settingsBatterySmartDesc,
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.3,
@@ -154,7 +155,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Text(
-            'DÉTECTION DES CHUTES',
+            l10n.settingsFallDetectionHeader,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -174,7 +175,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Text(
-            'RAPPEL D\'INACTIVITÉ PROLONGÉE',
+            l10n.settingsInactivityHeader,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -194,7 +195,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Text(
-            'CALIBRATION DU CAPTEUR (ASSIETTE)',
+            l10n.settingsCalibrationHeader,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -207,12 +208,12 @@ class SettingsBiomechanicsSection extends StatelessWidget {
             Icons.screen_rotation_outlined,
             color: theme.colorScheme.primary,
           ),
-          title: const Text(
-            'Calibration de l\'assiette (Zéro gravité)',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          title: Text(
+            l10n.settingsCalibrationZeroTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: const Text(
-            'Recalibre l\'horizontalité et la compensation d\'inclinaison mécanique',
+          subtitle: Text(
+            l10n.settingsCalibrationZeroSubtitle,
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: onOpenCalibrationDialog,
@@ -223,7 +224,7 @@ class SettingsBiomechanicsSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Text(
-              'INTÉGRATIONS SANTÉ (CONNECTIVITY)',
+              l10n.settingsHealthIntegrationsHeader,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.bold,

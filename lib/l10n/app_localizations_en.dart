@@ -403,4 +403,443 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioGaugeErrorFallback => 'An error occurred during capture.';
+
+  @override
+  String get fallAlertTitleAcknowledged => 'Assistance confirmed';
+
+  @override
+  String get fallAlertTitleExhausted => 'No contact responded — Call 112';
+
+  @override
+  String get fallAlertTitleEscalating =>
+      'Alert sent to your emergency contacts';
+
+  @override
+  String get fallAlertTitlePending => 'Fall detected — Are you okay?';
+
+  @override
+  String get fallAlertSecondsUnit => 'seconds';
+
+  @override
+  String get fallAlertPendingDesc =>
+      'If you do not respond, an alert will be sent to your emergency contacts.';
+
+  @override
+  String fallAlertEscalatingRankTotal(int rank, int total) {
+    return 'Alert sent to contact #$rank of $total — Waiting for confirmation…';
+  }
+
+  @override
+  String fallAlertEscalatingRankOnly(int rank) {
+    return 'Alert sent to contact #$rank — Waiting for confirmation…';
+  }
+
+  @override
+  String get fallAlertEscalatingGeneric =>
+      'Alert transmitted — Waiting for confirmation…';
+
+  @override
+  String get fallAlertDefaultContactName => 'A contact';
+
+  @override
+  String fallAlertAcknowledgedBy(String name) {
+    return 'Rest assured: $name has taken charge of your alert';
+  }
+
+  @override
+  String get fallAlertExhaustedDesc =>
+      'No contact was able to confirm assistance within the allotted time. Contact emergency services immediately.';
+
+  @override
+  String get fallAlertCloseScreen => 'Close screen';
+
+  @override
+  String get fallAlertImOkayCancel => 'I\'m okay (Cancel alert)';
+
+  @override
+  String get fallAlertNeedHelpNow => 'I need help now';
+
+  @override
+  String get fallAlertCall112 => 'Call 112';
+
+  @override
+  String get eventsHistoryTitle => 'Event History';
+
+  @override
+  String get eventsFilterAll => 'All';
+
+  @override
+  String get eventsFilterFalls => 'Falls / Emergencies';
+
+  @override
+  String get eventsFilterImpacts => 'Impacts';
+
+  @override
+  String get eventsFilterActivity => 'Activity';
+
+  @override
+  String get eventsEmptyTitle => 'No events detected';
+
+  @override
+  String get eventsEmptySubtitle =>
+      'Biomechanical alerts and events recorded for this category will appear here.';
+
+  @override
+  String get eventsLoadErrorTitle => 'Loading error';
+
+  @override
+  String get eventsLoadErrorFallback => 'A network error occurred.';
+
+  @override
+  String get eventLogsEmptySnack => 'The event log is empty.';
+
+  @override
+  String get eventLogsClearDialogTitle => 'Clear logs';
+
+  @override
+  String get eventLogsClearDialogContent =>
+      'Do you really want to clear all events from the local log?';
+
+  @override
+  String get eventLogsClearConfirm => 'Clear';
+
+  @override
+  String get eventLogsScreenTitle => 'Event Log';
+
+  @override
+  String get eventLogsExportTooltip => 'Export by email';
+
+  @override
+  String get eventLogsClearTooltip => 'Clear log';
+
+  @override
+  String get eventLogsSearchHint => 'Search logs...';
+
+  @override
+  String get eventLogsNoEvents => 'No events recorded.';
+
+  @override
+  String get eventLogsNoFilterMatch => 'No logs match the current filter.';
+
+  @override
+  String get eventLogsLineCopied => 'Log line copied!';
+
+  @override
+  String eventLogsTotalCount(int filtered, int total) {
+    return 'Total: $filtered / $total events';
+  }
+
+  @override
+  String get eventLogsScrollBottom => 'Bottom';
+
+  @override
+  String get stepsHistoryScreenTitle => 'Step History';
+
+  @override
+  String get stepsSyncingSnack => 'Synchronizing steps with server...';
+
+  @override
+  String get stepsSyncSuccessSnack => 'Synchronization successful!';
+
+  @override
+  String get stepsSyncPartialSnack => 'Partial or deferred synchronization.';
+
+  @override
+  String get stepsSyncNowTooltip => 'Sync now';
+
+  @override
+  String get stepsLast7Days => 'Last 7 days';
+
+  @override
+  String get stepsLast30Days => 'Last 30 days';
+
+  @override
+  String get stepsAveragePerDay => 'Daily avg';
+
+  @override
+  String get stepsBestDay => 'Best day';
+
+  @override
+  String get stepsTotalAccumulated => 'Cumulative total';
+
+  @override
+  String get stepsLegendWalk => 'Walk';
+
+  @override
+  String get stepsLegendRun => 'Run';
+
+  @override
+  String get stepsLegendStairs => 'Stairs';
+
+  @override
+  String get stepsLegendOther => 'Other';
+
+  @override
+  String get stepsDailyBreakdown => 'Daily breakdown';
+
+  @override
+  String stepsCountLabel(int count) {
+    return '$count steps';
+  }
+
+  @override
+  String stepsWalkCount(int count) {
+    return 'Walk: $count';
+  }
+
+  @override
+  String stepsRunCount(int count) {
+    return 'Run: $count';
+  }
+
+  @override
+  String stepsStairsCount(int count) {
+    return 'Stairs: $count';
+  }
+
+  @override
+  String stepsOtherCount(int count) {
+    return 'Other: $count';
+  }
+
+  @override
+  String gatewayBleConnectedTooltip(String device, int mtu) {
+    return 'Bluetooth connected ($device, MTU: $mtu)';
+  }
+
+  @override
+  String get gatewayBleScanningTooltip => 'Bluetooth: Scanning...';
+
+  @override
+  String get gatewayBleConnectingTooltip => 'Bluetooth: Connecting...';
+
+  @override
+  String get gatewayBleDisconnectedTooltip => 'Bluetooth disconnected';
+
+  @override
+  String gatewayMqttConnectedTooltip(String region) {
+    return 'AWS IoT Core: Connected (Port 443 WSS, $region)';
+  }
+
+  @override
+  String get gatewayMqttDisconnectedTooltip => 'AWS IoT Core: Disconnected';
+
+  @override
+  String gatewayShoeLabel(String deviceId) {
+    return 'Shoe $deviceId';
+  }
+
+  @override
+  String get loginPlatformTagline =>
+      'Biomechanical analysis platform & IoT gateway';
+
+  @override
+  String get loginAuthenticating => 'Authenticating...';
+
+  @override
+  String get loginContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get loginContinueWithMicrosoft => 'Continue with Microsoft / Azure';
+
+  @override
+  String get settingsAccountSectionHeader => 'ACCOUNT & PROFILE';
+
+  @override
+  String get settingsDefaultUserName => 'User';
+
+  @override
+  String get settingsSystemInfoHeader => 'SYSTEM INFORMATION';
+
+  @override
+  String get settingsMobileAppTitle => 'Mobile application';
+
+  @override
+  String get settingsFirmwareTileTitle => 'Connected shoe firmware (ESP32-S3)';
+
+  @override
+  String get settingsGatewaySectionHeader => 'GATEWAY & CONNECTIVITY';
+
+  @override
+  String settingsBleConnectedMtu(int mtu) {
+    return 'Connected (MTU: $mtu)';
+  }
+
+  @override
+  String get settingsBleScanning => 'Scanning...';
+
+  @override
+  String get settingsBleConnecting => 'Connecting...';
+
+  @override
+  String settingsTargetDevice(String deviceName) {
+    return 'Target device: $deviceName';
+  }
+
+  @override
+  String get settingsRescanBle => 'Re-scan';
+
+  @override
+  String get settingsCalibrateShoeAttitude => 'Calibrate sensor attitude';
+
+  @override
+  String get settingsMqttGatewayDesc =>
+      'WebSockets MQTT SigV4 Gateway (Port 443)';
+
+  @override
+  String get settingsReconnectCloudMqtt => 'Reconnect Cloud MQTT';
+
+  @override
+  String get settingsFallSensitivityTitle => 'Fall detection sensitivity';
+
+  @override
+  String get settingsFallSensitivitySubtitle =>
+      'Adjust the confidence threshold to trigger alerts';
+
+  @override
+  String get settingsBleSyncedLive => 'Synced live with the shoe';
+
+  @override
+  String get settingsBleSyncOnNextConnect => 'Will sync on next BLE connection';
+
+  @override
+  String get settingsSedentaryAlertTitle => 'Sedentary alert';
+
+  @override
+  String get settingsSedentaryAlertSubtitle =>
+      'Subtle shoe vibration after a long period of immobility';
+
+  @override
+  String get settingsDelayBeforeFirstAlert => 'Delay before first alert';
+
+  @override
+  String get settingsRepeatAlertsTitle => 'Repeat alerts';
+
+  @override
+  String get settingsRepeatAlertsSubtitle =>
+      'Vibrates the shoe at regular intervals if you remain seated';
+
+  @override
+  String get settingsRepeatCooldownLabel => 'Repeat delay (Cooldown / Snooze)';
+
+  @override
+  String get settingsActiveSurveillanceTitle => 'Active Surveillance Mode';
+
+  @override
+  String get settingsActiveSurveillanceSubtitle =>
+      'Keeps connection active with screen off for recording and telemetry';
+
+  @override
+  String get settingsActiveSurveillanceDisabledSnack =>
+      'Active Surveillance Mode disabled.';
+
+  @override
+  String get settingsActiveSurveillanceAndroidOnly =>
+      'Keeping the BLE/MQTT gateway active with the screen off is currently limited to Android. iOS is not supported for this mode due to OS background restrictions.';
+
+  @override
+  String get settingsBatterySmartTitle => 'Smart battery management';
+
+  @override
+  String get settingsBatterySmartDesc =>
+      'A persistent notification stays visible while surveillance is active.\nIf the shoe is powered off or out of range for more than 5 minutes, the service stops automatically to save battery.';
+
+  @override
+  String get settingsFallDetectionHeader => 'FALL DETECTION';
+
+  @override
+  String get settingsInactivityHeader => 'PROLONGED INACTIVITY REMINDER';
+
+  @override
+  String get settingsCalibrationHeader => 'SENSOR CALIBRATION (ATTITUDE)';
+
+  @override
+  String get settingsCalibrationZeroTitle =>
+      'Attitude calibration (Zero gravity)';
+
+  @override
+  String get settingsCalibrationZeroSubtitle =>
+      'Recalibrates horizontality and mechanical tilt compensation';
+
+  @override
+  String get settingsHealthIntegrationsHeader =>
+      'HEALTH INTEGRATIONS (CONNECTIVITY)';
+
+  @override
+  String get healthConnectSubtitleDefault =>
+      'Export shoe steps to your health apps (Google Fit, etc.)';
+
+  @override
+  String healthConnectSubtitleSynced(String time) {
+    return 'Active • Last sync: $time';
+  }
+
+  @override
+  String get healthConnectDisabledSnack =>
+      'Google Health Connect sync disabled.';
+
+  @override
+  String get healthConnectAndroidOnlySnack =>
+      'Google Health Connect is only available on Android devices.';
+
+  @override
+  String get healthConnectEnabledSnack => 'Google Health Connect sync enabled!';
+
+  @override
+  String get healthConnectPermissionDeniedSnack => 'Permission denied by user.';
+
+  @override
+  String get healthConnectInstallTitle => 'Health Connect required';
+
+  @override
+  String get healthConnectInstallContent =>
+      'Google Health Connect is not installed on this device.\n\nWould you like to open Google Play Store to install it and enable synchronization?';
+
+  @override
+  String get healthConnectInstallLater => 'Later';
+
+  @override
+  String get healthConnectInstallAction => 'Install';
+
+  @override
+  String get firmwareUpdateScreenTitle => 'OTA Firmware Update';
+
+  @override
+  String get firmwareUpToDateTitle => 'Firmware already up to date';
+
+  @override
+  String firmwareUpToDateMessage(String installed, String cloud) {
+    return 'The version installed on the shoe ($installed) is already equal to or newer than the selected cloud release ($cloud).\n\nDo you want to force re-downloading and flashing this version?';
+  }
+
+  @override
+  String get firmwareForceDownload => 'Force download';
+
+  @override
+  String firmwareDownloadSuccess(String sizeKb) {
+    return 'Binary downloaded successfully ($sizeKb KB). SHA-256 verified!';
+  }
+
+  @override
+  String get firmwareSha256Mismatch =>
+      'Alert: Calculated SHA-256 hash does not match the official digest.';
+
+  @override
+  String firmwareDownloadFailed(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String get firmwareNoBleDevice => 'No shoe connected via BLE.';
+
+  @override
+  String get firmwareSelectBinaryPrompt =>
+      'Please select or load a binary file.';
+
+  @override
+  String get firmwareCorruptedSha256 =>
+      'Cannot flash a binary with a corrupted SHA-256 digest.';
+
+  @override
+  String get firmwareLaunchOtaButton => 'Start OTA Update';
 }

@@ -399,4 +399,422 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioGaugeErrorFallback => '采集过程中发生错误。';
+
+  @override
+  String get fallAlertTitleAcknowledged => '已确认援助';
+
+  @override
+  String get fallAlertTitleExhausted => '无紧急联系人响应 — 请拨打 112';
+
+  @override
+  String get fallAlertTitleEscalating => '已向紧急联系人发送警报';
+
+  @override
+  String get fallAlertTitlePending => '检测到跌倒 — 您还好吗？';
+
+  @override
+  String get fallAlertSecondsUnit => '秒';
+
+  @override
+  String get fallAlertPendingDesc => '若您未回应，系统将向您的紧急联系人发送警报。';
+
+  @override
+  String fallAlertEscalatingRankTotal(int rank, int total) {
+    return '已向第 $rank/$total 位联系人发送警报 — 等待确认…';
+  }
+
+  @override
+  String fallAlertEscalatingRankOnly(int rank) {
+    return '已向第 $rank 位联系人发送警报 — 等待确认…';
+  }
+
+  @override
+  String get fallAlertEscalatingGeneric => '警报已发送 — 等待确认…';
+
+  @override
+  String get fallAlertDefaultContactName => '一位联系人';
+
+  @override
+  String fallAlertAcknowledgedBy(String name) {
+    return '请放心：$name 已接手处理您的警报';
+  }
+
+  @override
+  String get fallAlertExhaustedDesc => '在规定时间内无联系人确认援助，请立即联系急救服务。';
+
+  @override
+  String get fallAlertCloseScreen => '关闭界面';
+
+  @override
+  String get fallAlertImOkayCancel => '我没事（取消警报）';
+
+  @override
+  String get fallAlertNeedHelpNow => '我现在需要帮助';
+
+  @override
+  String get fallAlertCall112 => '拨打 112';
+
+  @override
+  String get eventsHistoryTitle => '事件历史';
+
+  @override
+  String get eventsFilterAll => '全部';
+
+  @override
+  String get eventsFilterFalls => '跌倒 / 紧急';
+
+  @override
+  String get eventsFilterImpacts => '冲击';
+
+  @override
+  String get eventsFilterActivity => '活动';
+
+  @override
+  String get eventsEmptyTitle => '未检测到事件';
+
+  @override
+  String get eventsEmptySubtitle => '此类别记录的生物力学警报和事件将显示在此处。';
+
+  @override
+  String get eventsLoadErrorTitle => '加载失败';
+
+  @override
+  String get eventsLoadErrorFallback => '发生网络错误。';
+
+  @override
+  String get eventLogsEmptySnack => '事件日志为空。';
+
+  @override
+  String get eventLogsClearDialogTitle => '清空日志';
+
+  @override
+  String get eventLogsClearDialogContent => '确定要清空本地日志中的所有事件吗？';
+
+  @override
+  String get eventLogsClearConfirm => '清空';
+
+  @override
+  String get eventLogsScreenTitle => '事件日志';
+
+  @override
+  String get eventLogsExportTooltip => '通过邮件导出';
+
+  @override
+  String get eventLogsClearTooltip => '清空日志';
+
+  @override
+  String get eventLogsSearchHint => '搜索日志...';
+
+  @override
+  String get eventLogsNoEvents => '暂无记录的事件。';
+
+  @override
+  String get eventLogsNoFilterMatch => '没有匹配筛选条件的日志。';
+
+  @override
+  String get eventLogsLineCopied => '日志行已复制！';
+
+  @override
+  String eventLogsTotalCount(int filtered, int total) {
+    return '共 $filtered / $total 条事件';
+  }
+
+  @override
+  String get eventLogsScrollBottom => '底部';
+
+  @override
+  String get stepsHistoryScreenTitle => '步数历史';
+
+  @override
+  String get stepsSyncingSnack => '正在与服务器同步步数...';
+
+  @override
+  String get stepsSyncSuccessSnack => '同步成功！';
+
+  @override
+  String get stepsSyncPartialSnack => '部分同步或已延后。';
+
+  @override
+  String get stepsSyncNowTooltip => '立即同步';
+
+  @override
+  String get stepsLast7Days => '最近 7 天';
+
+  @override
+  String get stepsLast30Days => '最近 30 天';
+
+  @override
+  String get stepsAveragePerDay => '日均步数';
+
+  @override
+  String get stepsBestDay => '最高单日';
+
+  @override
+  String get stepsTotalAccumulated => '累计总计';
+
+  @override
+  String get stepsLegendWalk => '步行';
+
+  @override
+  String get stepsLegendRun => '跑步';
+
+  @override
+  String get stepsLegendStairs => '楼梯';
+
+  @override
+  String get stepsLegendOther => '其他';
+
+  @override
+  String get stepsDailyBreakdown => '每日明细';
+
+  @override
+  String stepsCountLabel(int count) {
+    return '$count 步';
+  }
+
+  @override
+  String stepsWalkCount(int count) {
+    return '步行: $count';
+  }
+
+  @override
+  String stepsRunCount(int count) {
+    return '跑步: $count';
+  }
+
+  @override
+  String stepsStairsCount(int count) {
+    return '楼梯: $count';
+  }
+
+  @override
+  String stepsOtherCount(int count) {
+    return '其他: $count';
+  }
+
+  @override
+  String gatewayBleConnectedTooltip(String device, int mtu) {
+    return '蓝牙已连接（$device，MTU: $mtu）';
+  }
+
+  @override
+  String get gatewayBleScanningTooltip => '蓝牙：正在搜索...';
+
+  @override
+  String get gatewayBleConnectingTooltip => '蓝牙：正在连接...';
+
+  @override
+  String get gatewayBleDisconnectedTooltip => '蓝牙已断开';
+
+  @override
+  String gatewayMqttConnectedTooltip(String region) {
+    return 'AWS IoT Core：已连接（443 端口 WSS，$region）';
+  }
+
+  @override
+  String get gatewayMqttDisconnectedTooltip => 'AWS IoT Core：已断开';
+
+  @override
+  String gatewayShoeLabel(String deviceId) {
+    return '智能鞋 $deviceId';
+  }
+
+  @override
+  String get loginPlatformTagline => '生物力学分析平台与物联网网关';
+
+  @override
+  String get loginAuthenticating => '正在认证...';
+
+  @override
+  String get loginContinueWithGoogle => '使用 Google 继续';
+
+  @override
+  String get loginContinueWithMicrosoft => '使用 Microsoft / Azure 继续';
+
+  @override
+  String get settingsAccountSectionHeader => '账户与资料';
+
+  @override
+  String get settingsDefaultUserName => '用户';
+
+  @override
+  String get settingsSystemInfoHeader => '系统信息';
+
+  @override
+  String get settingsMobileAppTitle => '移动应用';
+
+  @override
+  String get settingsFirmwareTileTitle => '智能鞋固件 (ESP32-S3)';
+
+  @override
+  String get settingsGatewaySectionHeader => '网关与连接';
+
+  @override
+  String settingsBleConnectedMtu(int mtu) {
+    return '已连接 (MTU: $mtu)';
+  }
+
+  @override
+  String get settingsBleScanning => '正在扫描...';
+
+  @override
+  String get settingsBleConnecting => '正在连接...';
+
+  @override
+  String settingsTargetDevice(String deviceName) {
+    return '目标设备：$deviceName';
+  }
+
+  @override
+  String get settingsRescanBle => '重新扫描';
+
+  @override
+  String get settingsCalibrateShoeAttitude => '校准传感器姿态';
+
+  @override
+  String get settingsMqttGatewayDesc => 'WebSockets MQTT SigV4 网关（443 端口）';
+
+  @override
+  String get settingsReconnectCloudMqtt => '重新连接云端 MQTT';
+
+  @override
+  String get settingsFallSensitivityTitle => '跌倒检测灵敏度';
+
+  @override
+  String get settingsFallSensitivitySubtitle => '调整触发警报的置信度阈值';
+
+  @override
+  String get settingsBleSyncedLive => '已与智能鞋实时同步';
+
+  @override
+  String get settingsBleSyncOnNextConnect => '将在下次蓝牙连接时自动同步';
+
+  @override
+  String get settingsSedentaryAlertTitle => '久坐提醒';
+
+  @override
+  String get settingsSedentaryAlertSubtitle => '长时间静止后智能鞋将轻柔振动提醒';
+
+  @override
+  String get settingsDelayBeforeFirstAlert => '首次提醒等待时长';
+
+  @override
+  String get settingsRepeatAlertsTitle => '重复提醒';
+
+  @override
+  String get settingsRepeatAlertsSubtitle => '如果您持续久坐，将按固定间隔再次振动提醒';
+
+  @override
+  String get settingsRepeatCooldownLabel => '重复间隔（冷却 / 稍后提醒）';
+
+  @override
+  String get settingsActiveSurveillanceTitle => '主动监测模式';
+
+  @override
+  String get settingsActiveSurveillanceSubtitle => '息屏时保持连接活跃以持续录制和遥测';
+
+  @override
+  String get settingsActiveSurveillanceDisabledSnack => '已关闭主动监测模式。';
+
+  @override
+  String get settingsActiveSurveillanceAndroidOnly =>
+      '息屏保持 BLE/MQTT 网关目前仅支持 Android，受系统后台限制暂不支持 iOS。';
+
+  @override
+  String get settingsBatterySmartTitle => '智能电池管理';
+
+  @override
+  String get settingsBatterySmartDesc =>
+      '开启监测期间将保持常驻通知。\n如果智能鞋关机或超出范围超过 5 分钟，服务将自动停止以节省电量。';
+
+  @override
+  String get settingsFallDetectionHeader => '跌倒检测';
+
+  @override
+  String get settingsInactivityHeader => '长时间久坐提醒';
+
+  @override
+  String get settingsCalibrationHeader => '传感器姿态校准';
+
+  @override
+  String get settingsCalibrationZeroTitle => '姿态校准（零重力偏置）';
+
+  @override
+  String get settingsCalibrationZeroSubtitle => '重新校准水平度与机械倾角补偿';
+
+  @override
+  String get settingsHealthIntegrationsHeader => '健康数据集成';
+
+  @override
+  String get healthConnectSubtitleDefault => '将智能鞋步数导出到您的健康应用（Google Fit 等）';
+
+  @override
+  String healthConnectSubtitleSynced(String time) {
+    return '已启用 • 上次同步：$time';
+  }
+
+  @override
+  String get healthConnectDisabledSnack => '已关闭 Google Health Connect 同步。';
+
+  @override
+  String get healthConnectAndroidOnlySnack =>
+      'Google Health Connect 仅适用于 Android 设备。';
+
+  @override
+  String get healthConnectEnabledSnack => '已启用 Google Health Connect 同步！';
+
+  @override
+  String get healthConnectPermissionDeniedSnack => '用户拒绝了授权。';
+
+  @override
+  String get healthConnectInstallTitle => '需要安装 Health Connect';
+
+  @override
+  String get healthConnectInstallContent =>
+      '此设备尚未安装 Google Health Connect。\n\n是否前往 Google Play 商店安装并启用同步？';
+
+  @override
+  String get healthConnectInstallLater => '稍后';
+
+  @override
+  String get healthConnectInstallAction => '安装';
+
+  @override
+  String get firmwareUpdateScreenTitle => 'OTA 固件升级';
+
+  @override
+  String get firmwareUpToDateTitle => '固件已是最新版本';
+
+  @override
+  String firmwareUpToDateMessage(String installed, String cloud) {
+    return '智能鞋当前版本（$installed）已等于或高于所选云端版本（$cloud）。\n\n是否强制重新下载并刷写该版本？';
+  }
+
+  @override
+  String get firmwareForceDownload => '强制下载';
+
+  @override
+  String firmwareDownloadSuccess(String sizeKb) {
+    return '固件下载成功（$sizeKb KB），SHA-256 校验通过！';
+  }
+
+  @override
+  String get firmwareSha256Mismatch => '警告：计算得到的 SHA-256 校验值与官方摘要不匹配。';
+
+  @override
+  String firmwareDownloadFailed(String error) {
+    return '下载失败：$error';
+  }
+
+  @override
+  String get firmwareNoBleDevice => '未通过蓝牙连接智能鞋。';
+
+  @override
+  String get firmwareSelectBinaryPrompt => '请选择或加载固件二进制文件。';
+
+  @override
+  String get firmwareCorruptedSha256 => '无法刷写 SHA-256 校验损坏的固件文件。';
+
+  @override
+  String get firmwareLaunchOtaButton => '开始 OTA 固件升级';
 }

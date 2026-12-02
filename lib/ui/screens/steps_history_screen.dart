@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../services/local_storage/step_storage_service.dart';
 import '../../services/step_sync_service.dart';
 
@@ -43,10 +44,11 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
 
   Future<void> _triggerSync() async {
     if (widget.syncService == null) return;
+    final l10n = appLocalizationsOf(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Synchronisation des pas avec le serveur...'),
-        duration: Duration(seconds: 1),
+      SnackBar(
+        content: Text(l10n.stepsSyncingSnack),
+        duration: const Duration(seconds: 1),
       ),
     );
 
@@ -57,7 +59,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            success ? 'Synchronisation réussie !' : 'Synchronisation partielle ou reportée.',
+            success ? l10n.stepsSyncSuccessSnack : l10n.stepsSyncPartialSnack,
           ),
           backgroundColor: success ? const Color(0xFF0F766E) : Colors.orange,
         ),
@@ -68,6 +70,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     final totalAccumulated = _history.fold<int>(0, (sum, item) => sum + item.totalSteps);
     final averageSteps = _history.isNotEmpty ? (totalAccumulated / _history.length).round() : 0;
@@ -77,11 +80,11 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Historique des Pas'),
+        title: Text(l10n.stepsHistoryScreenTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.sync_rounded),
-            tooltip: 'Synchroniser maintenant',
+            tooltip: l10n.stepsSyncNowTooltip,
             onPressed: widget.syncService != null ? _triggerSync : null,
           ),
         ],
@@ -100,9 +103,9 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
                 children: [
                   // 1. Period Selector (7 or 30 days)
                   SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 7, label: Text('7 derniers jours')),
-                      ButtonSegment(value: 30, label: Text('30 derniers jours')),
+                    segments: [
+                      ButtonSegment(value: 7, label: Text(l10n.stepsLast7Days)),
+                      ButtonSegment(value: 30, label: Text(l10n.stepsLast30Days)),
                     ],
                     selected: {_selectedPeriodDays},
                     onSelectionChanged: (set) {
@@ -120,7 +123,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
                       Expanded(
                         child: _buildSummaryCard(
                           context,
-                          title: 'Moyenne / jour',
+                          title: l10n.stepsAveragePerDay,
                           value: '$averageSteps',
                           icon: Icons.auto_graph_rounded,
                           color: Colors.blue,
@@ -130,7 +133,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
                       Expanded(
                         child: _buildSummaryCard(
                           context,
-                          title: 'Meilleur jour',
+                          title: l10n.stepsBestDay,
                           value: '$bestDay',
                           icon: Icons.emoji_events_rounded,
                           color: Colors.amber,
@@ -140,7 +143,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
                       Expanded(
                         child: _buildSummaryCard(
                           context,
-                          title: 'Total cumulé',
+                          title: l10n.stepsTotalAccumulated,
                           value: '$totalAccumulated',
                           icon: Icons.directions_walk_rounded,
                           color: const Color(0xFF0F766E),
@@ -155,17 +158,17 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
                     spacing: 12,
                     runSpacing: 6,
                     children: [
-                      _buildLegendItem('Marche', Colors.blue),
-                      _buildLegendItem('Course', Colors.orange),
-                      _buildLegendItem('Escaliers', Colors.teal),
-                      _buildLegendItem('Autre', Colors.blueGrey),
+                      _buildLegendItem(l10n.stepsLegendWalk, Colors.blue),
+                      _buildLegendItem(l10n.stepsLegendRun, Colors.orange),
+                      _buildLegendItem(l10n.stepsLegendStairs, Colors.teal),
+                      _buildLegendItem(l10n.stepsLegendOther, Colors.blueGrey),
                     ],
                   ),
                   const SizedBox(height: 16),
 
                   // 4. Daily Stacked Activity Cards
                   Text(
-                    'Détail par jour',
+                    l10n.stepsDailyBreakdown,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -224,6 +227,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
 
   Widget _buildDayCard(BuildContext context, DailyStepRecord record) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
     final total = record.totalSteps;
 
     final walkRatio = total > 0 ? (record.walkSteps / total) : 0.0;
@@ -258,7 +262,7 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
                   ],
                 ),
                 Text(
-                  '$total pas',
+                  l10n.stepsCountLabel(total),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.primary,
@@ -295,10 +299,10 @@ class _StepsHistoryScreenState extends State<StepsHistoryScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Marche: ${record.walkSteps}', style: const TextStyle(fontSize: 11, color: Colors.blue)),
-                Text('Course: ${record.runSteps}', style: const TextStyle(fontSize: 11, color: Colors.orange)),
-                Text('Escaliers: ${record.stairsSteps}', style: const TextStyle(fontSize: 11, color: Colors.teal)),
-                Text('Autre: ${record.unclassifiedSteps}', style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
+                Text(l10n.stepsWalkCount(record.walkSteps), style: const TextStyle(fontSize: 11, color: Colors.blue)),
+                Text(l10n.stepsRunCount(record.runSteps), style: const TextStyle(fontSize: 11, color: Colors.orange)),
+                Text(l10n.stepsStairsCount(record.stairsSteps), style: const TextStyle(fontSize: 11, color: Colors.teal)),
+                Text(l10n.stepsOtherCount(record.unclassifiedSteps), style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
               ],
             ),
           ],

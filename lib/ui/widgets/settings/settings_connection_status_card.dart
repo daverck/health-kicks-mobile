@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../services/ble/ble_connection_manager.dart';
 
 /// Card widget visualizing BLE footwear connection and Cloud MQTT broker status.
@@ -33,16 +34,17 @@ class SettingsConnectionStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     final Color bleColor = isBleReady
         ? Colors.green
         : (isBleScanning || isBleConnecting ? Colors.orange : Colors.grey);
 
     final String bleStatusText = isBleReady
-        ? 'Connecté (MTU: $mtu)'
+        ? l10n.settingsBleConnectedMtu(mtu)
         : (isBleScanning
-            ? 'Scan en cours...'
-            : (isBleConnecting ? 'Connexion en cours...' : 'Déconnecté'));
+            ? l10n.settingsBleScanning
+            : (isBleConnecting ? l10n.settingsBleConnecting : l10n.disconnected));
 
     final Color mqttColor = isMqttConnected ? Colors.green : Colors.grey;
 
@@ -53,7 +55,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Text(
-            'PASSERELLE & CONNECTIVITÉ',
+            l10n.settingsGatewaySectionHeader,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -117,7 +119,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Périphérique cible : $deviceName',
+                l10n.settingsTargetDevice(deviceName),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 10),
@@ -126,7 +128,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.refresh, size: 16),
-                      label: const Text('Re-scanner'),
+                      label: Text(l10n.settingsRescanBle),
                       onPressed: onStartBleScan,
                     ),
                   ),
@@ -135,7 +137,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
                     Expanded(
                       child: FilledButton.tonalIcon(
                         icon: const Icon(Icons.bluetooth_disabled, size: 16),
-                        label: const Text('Déconnecter'),
+                        label: Text(l10n.disconnectBle),
                         onPressed: onDisconnectBle,
                       ),
                     ),
@@ -148,7 +150,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.straighten, size: 16),
-                    label: const Text("Étalonner l'assiette du capteur"),
+                    label: Text(l10n.settingsCalibrateShoeAttitude),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: theme.colorScheme.primary,
                     ),
@@ -203,7 +205,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isMqttConnected ? 'Connecté' : 'Déconnecté',
+                          isMqttConnected ? l10n.connected : l10n.disconnected,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -217,7 +219,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Passerelle WebSockets MQTT SigV4 (Port 443)',
+                l10n.settingsMqttGatewayDesc,
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 10),
@@ -225,7 +227,7 @@ class SettingsConnectionStatusCard extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.sync, size: 16),
-                  label: const Text('Re-connecter Cloud MQTT'),
+                  label: Text(l10n.settingsReconnectCloudMqtt),
                   onPressed: onReconnectMqtt,
                 ),
               ),

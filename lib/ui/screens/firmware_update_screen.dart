@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:http/http.dart' as http;
 import '../../core/config/app_config.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../models/firmware_release_model.dart';
 import '../../services/api/api_headers.dart';
 import '../../services/auth/auth_service.dart';
@@ -289,31 +290,34 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
   }
 
   Future<bool> _showForceDownloadConfirmationDialog() async {
+    final l10n = appLocalizationsOf(context);
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.info_outline, color: Colors.blue),
-              SizedBox(width: 8),
-              Expanded(child: Text('Firmware déjà à jour')),
+              const Icon(Icons.info_outline, color: Colors.blue),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.firmwareUpToDateTitle)),
             ],
           ),
           content: Text(
-            'La version installée sur la chaussure ($_installedFirmwareVersion) est déjà identique ou plus récente que la release cloud sélectionnée (${_cloudRelease?.version}).\n\n'
-            'Souhaitez-vous forcer le re-téléchargement et le flashage de cette version ?',
+            l10n.firmwareUpToDateMessage(
+              _installedFirmwareVersion,
+              _cloudRelease?.version ?? '',
+            ),
             style: const TextStyle(fontSize: 13, height: 1.4),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Annuler'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Forcer le téléchargement'),
+              child: Text(l10n.firmwareForceDownload),
             ),
           ],
         );
@@ -374,12 +378,15 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
           _isDownloading = false;
         });
 
+        final l10n = appLocalizationsOf(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               isValid
-                  ? 'Binaire téléchargé avec succès (${(downloadedBytes.length / 1024).toStringAsFixed(1)} Ko). SHA-256 certifié !'
-                  : 'Alerte : Le hash SHA-256 calculé ne correspond pas à l\'empreinte officielle.',
+                  ? l10n.firmwareDownloadSuccess(
+                      (downloadedBytes.length / 1024).toStringAsFixed(1),
+                    )
+                  : l10n.firmwareSha256Mismatch,
             ),
             backgroundColor: isValid ? Colors.green : Colors.red,
             duration: const Duration(seconds: 4),
@@ -390,12 +397,13 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = appLocalizationsOf(context);
       setState(() {
         _isDownloading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Échec du téléchargement : $e'),
+          content: Text(l10n.firmwareDownloadFailed('$e')),
           backgroundColor: Colors.red,
         ),
       );
@@ -403,10 +411,11 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
   }
 
   Future<void> _startFlashing() async {
+    final l10n = appLocalizationsOf(context);
     if (widget.device == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Aucune chaussure connectée en BLE.'),
+        SnackBar(
+          content: Text(l10n.firmwareNoBleDevice),
           backgroundColor: Colors.red,
         ),
       );
@@ -415,8 +424,8 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
 
     if (_selectedFirmwareBytes == null || _selectedFirmwareBytes!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez sélectionner ou charger un fichier binaire.'),
+        SnackBar(
+          content: Text(l10n.firmwareSelectBinaryPrompt),
           backgroundColor: Colors.orange,
         ),
       );
@@ -425,8 +434,8 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
 
     if (_isSha256Valid == false) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Impossible de flasher un binaire dont l\'empreinte SHA-256 est corrompue.'),
+        SnackBar(
+          content: Text(l10n.firmwareCorruptedSha256),
           backgroundColor: Colors.red,
         ),
       );
@@ -458,12 +467,13 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = appLocalizationsOf(context);
     final hasDevice = widget.device != null;
     final isUpdating = _otaService.isUpdating;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mise à jour Firmware OTA'),
+        title: Text(l10n.firmwareUpdateScreenTitle),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -515,9 +525,9 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.cloud_upload_outlined),
-            label: const Text(
-              'Lancer la Mise à Jour OTA',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            label: Text(
+              l10n.firmwareLaunchOtaButton,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             onPressed: (!hasDevice ||
                     _selectedFirmwareBytes == null ||

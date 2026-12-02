@@ -863,6 +863,762 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An error occurred during capture.'**
   String get studioGaugeErrorFallback;
+
+  /// No description provided for @fallAlertTitleAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistance confirmed'**
+  String get fallAlertTitleAcknowledged;
+
+  /// No description provided for @fallAlertTitleExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact responded — Call 112'**
+  String get fallAlertTitleExhausted;
+
+  /// No description provided for @fallAlertTitleEscalating.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert sent to your emergency contacts'**
+  String get fallAlertTitleEscalating;
+
+  /// No description provided for @fallAlertTitlePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall detected — Are you okay?'**
+  String get fallAlertTitlePending;
+
+  /// No description provided for @fallAlertSecondsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get fallAlertSecondsUnit;
+
+  /// No description provided for @fallAlertPendingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not respond, an alert will be sent to your emergency contacts.'**
+  String get fallAlertPendingDesc;
+
+  /// No description provided for @fallAlertEscalatingRankTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert sent to contact #{rank} of {total} — Waiting for confirmation…'**
+  String fallAlertEscalatingRankTotal(int rank, int total);
+
+  /// No description provided for @fallAlertEscalatingRankOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert sent to contact #{rank} — Waiting for confirmation…'**
+  String fallAlertEscalatingRankOnly(int rank);
+
+  /// No description provided for @fallAlertEscalatingGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert transmitted — Waiting for confirmation…'**
+  String get fallAlertEscalatingGeneric;
+
+  /// No description provided for @fallAlertDefaultContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'A contact'**
+  String get fallAlertDefaultContactName;
+
+  /// No description provided for @fallAlertAcknowledgedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest assured: {name} has taken charge of your alert'**
+  String fallAlertAcknowledgedBy(String name);
+
+  /// No description provided for @fallAlertExhaustedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact was able to confirm assistance within the allotted time. Contact emergency services immediately.'**
+  String get fallAlertExhaustedDesc;
+
+  /// No description provided for @fallAlertCloseScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Close screen'**
+  String get fallAlertCloseScreen;
+
+  /// No description provided for @fallAlertImOkayCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m okay (Cancel alert)'**
+  String get fallAlertImOkayCancel;
+
+  /// No description provided for @fallAlertNeedHelpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'I need help now'**
+  String get fallAlertNeedHelpNow;
+
+  /// No description provided for @fallAlertCall112.
+  ///
+  /// In en, this message translates to:
+  /// **'Call 112'**
+  String get fallAlertCall112;
+
+  /// No description provided for @eventsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event History'**
+  String get eventsHistoryTitle;
+
+  /// No description provided for @eventsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get eventsFilterAll;
+
+  /// No description provided for @eventsFilterFalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls / Emergencies'**
+  String get eventsFilterFalls;
+
+  /// No description provided for @eventsFilterImpacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Impacts'**
+  String get eventsFilterImpacts;
+
+  /// No description provided for @eventsFilterActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get eventsFilterActivity;
+
+  /// No description provided for @eventsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No events detected'**
+  String get eventsEmptyTitle;
+
+  /// No description provided for @eventsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Biomechanical alerts and events recorded for this category will appear here.'**
+  String get eventsEmptySubtitle;
+
+  /// No description provided for @eventsLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading error'**
+  String get eventsLoadErrorTitle;
+
+  /// No description provided for @eventsLoadErrorFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'A network error occurred.'**
+  String get eventsLoadErrorFallback;
+
+  /// No description provided for @eventLogsEmptySnack.
+  ///
+  /// In en, this message translates to:
+  /// **'The event log is empty.'**
+  String get eventLogsEmptySnack;
+
+  /// No description provided for @eventLogsClearDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear logs'**
+  String get eventLogsClearDialogTitle;
+
+  /// No description provided for @eventLogsClearDialogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to clear all events from the local log?'**
+  String get eventLogsClearDialogContent;
+
+  /// No description provided for @eventLogsClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get eventLogsClearConfirm;
+
+  /// No description provided for @eventLogsScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Log'**
+  String get eventLogsScreenTitle;
+
+  /// No description provided for @eventLogsExportTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Export by email'**
+  String get eventLogsExportTooltip;
+
+  /// No description provided for @eventLogsClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get eventLogsClearTooltip;
+
+  /// No description provided for @eventLogsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search logs...'**
+  String get eventLogsSearchHint;
+
+  /// No description provided for @eventLogsNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No events recorded.'**
+  String get eventLogsNoEvents;
+
+  /// No description provided for @eventLogsNoFilterMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs match the current filter.'**
+  String get eventLogsNoFilterMatch;
+
+  /// No description provided for @eventLogsLineCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log line copied!'**
+  String get eventLogsLineCopied;
+
+  /// No description provided for @eventLogsTotalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {filtered} / {total} events'**
+  String eventLogsTotalCount(int filtered, int total);
+
+  /// No description provided for @eventLogsScrollBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get eventLogsScrollBottom;
+
+  /// No description provided for @stepsHistoryScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Step History'**
+  String get stepsHistoryScreenTitle;
+
+  /// No description provided for @stepsSyncingSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronizing steps with server...'**
+  String get stepsSyncingSnack;
+
+  /// No description provided for @stepsSyncSuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization successful!'**
+  String get stepsSyncSuccessSnack;
+
+  /// No description provided for @stepsSyncPartialSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial or deferred synchronization.'**
+  String get stepsSyncPartialSnack;
+
+  /// No description provided for @stepsSyncNowTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get stepsSyncNowTooltip;
+
+  /// No description provided for @stepsLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get stepsLast7Days;
+
+  /// No description provided for @stepsLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get stepsLast30Days;
+
+  /// No description provided for @stepsAveragePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily avg'**
+  String get stepsAveragePerDay;
+
+  /// No description provided for @stepsBestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best day'**
+  String get stepsBestDay;
+
+  /// No description provided for @stepsTotalAccumulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative total'**
+  String get stepsTotalAccumulated;
+
+  /// No description provided for @stepsLegendWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get stepsLegendWalk;
+
+  /// No description provided for @stepsLegendRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get stepsLegendRun;
+
+  /// No description provided for @stepsLegendStairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Stairs'**
+  String get stepsLegendStairs;
+
+  /// No description provided for @stepsLegendOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get stepsLegendOther;
+
+  /// No description provided for @stepsDailyBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily breakdown'**
+  String get stepsDailyBreakdown;
+
+  /// No description provided for @stepsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps'**
+  String stepsCountLabel(int count);
+
+  /// No description provided for @stepsWalkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk: {count}'**
+  String stepsWalkCount(int count);
+
+  /// No description provided for @stepsRunCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Run: {count}'**
+  String stepsRunCount(int count);
+
+  /// No description provided for @stepsStairsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stairs: {count}'**
+  String stepsStairsCount(int count);
+
+  /// No description provided for @stepsOtherCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Other: {count}'**
+  String stepsOtherCount(int count);
+
+  /// No description provided for @gatewayBleConnectedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth connected ({device}, MTU: {mtu})'**
+  String gatewayBleConnectedTooltip(String device, int mtu);
+
+  /// No description provided for @gatewayBleScanningTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth: Scanning...'**
+  String get gatewayBleScanningTooltip;
+
+  /// No description provided for @gatewayBleConnectingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth: Connecting...'**
+  String get gatewayBleConnectingTooltip;
+
+  /// No description provided for @gatewayBleDisconnectedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth disconnected'**
+  String get gatewayBleDisconnectedTooltip;
+
+  /// No description provided for @gatewayMqttConnectedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'AWS IoT Core: Connected (Port 443 WSS, {region})'**
+  String gatewayMqttConnectedTooltip(String region);
+
+  /// No description provided for @gatewayMqttDisconnectedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'AWS IoT Core: Disconnected'**
+  String get gatewayMqttDisconnectedTooltip;
+
+  /// No description provided for @gatewayShoeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoe {deviceId}'**
+  String gatewayShoeLabel(String deviceId);
+
+  /// No description provided for @loginPlatformTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Biomechanical analysis platform & IoT gateway'**
+  String get loginPlatformTagline;
+
+  /// No description provided for @loginAuthenticating.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticating...'**
+  String get loginAuthenticating;
+
+  /// No description provided for @loginContinueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginContinueWithGoogle;
+
+  /// No description provided for @loginContinueWithMicrosoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Microsoft / Azure'**
+  String get loginContinueWithMicrosoft;
+
+  /// No description provided for @settingsAccountSectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT & PROFILE'**
+  String get settingsAccountSectionHeader;
+
+  /// No description provided for @settingsDefaultUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get settingsDefaultUserName;
+
+  /// No description provided for @settingsSystemInfoHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'SYSTEM INFORMATION'**
+  String get settingsSystemInfoHeader;
+
+  /// No description provided for @settingsMobileAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile application'**
+  String get settingsMobileAppTitle;
+
+  /// No description provided for @settingsFirmwareTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected shoe firmware (ESP32-S3)'**
+  String get settingsFirmwareTileTitle;
+
+  /// No description provided for @settingsGatewaySectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'GATEWAY & CONNECTIVITY'**
+  String get settingsGatewaySectionHeader;
+
+  /// No description provided for @settingsBleConnectedMtu.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected (MTU: {mtu})'**
+  String settingsBleConnectedMtu(int mtu);
+
+  /// No description provided for @settingsBleScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning...'**
+  String get settingsBleScanning;
+
+  /// No description provided for @settingsBleConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get settingsBleConnecting;
+
+  /// No description provided for @settingsTargetDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Target device: {deviceName}'**
+  String settingsTargetDevice(String deviceName);
+
+  /// No description provided for @settingsRescanBle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-scan'**
+  String get settingsRescanBle;
+
+  /// No description provided for @settingsCalibrateShoeAttitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate sensor attitude'**
+  String get settingsCalibrateShoeAttitude;
+
+  /// No description provided for @settingsMqttGatewayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'WebSockets MQTT SigV4 Gateway (Port 443)'**
+  String get settingsMqttGatewayDesc;
+
+  /// No description provided for @settingsReconnectCloudMqtt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect Cloud MQTT'**
+  String get settingsReconnectCloudMqtt;
+
+  /// No description provided for @settingsFallSensitivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall detection sensitivity'**
+  String get settingsFallSensitivityTitle;
+
+  /// No description provided for @settingsFallSensitivitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust the confidence threshold to trigger alerts'**
+  String get settingsFallSensitivitySubtitle;
+
+  /// No description provided for @settingsBleSyncedLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced live with the shoe'**
+  String get settingsBleSyncedLive;
+
+  /// No description provided for @settingsBleSyncOnNextConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Will sync on next BLE connection'**
+  String get settingsBleSyncOnNextConnect;
+
+  /// No description provided for @settingsSedentaryAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sedentary alert'**
+  String get settingsSedentaryAlertTitle;
+
+  /// No description provided for @settingsSedentaryAlertSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle shoe vibration after a long period of immobility'**
+  String get settingsSedentaryAlertSubtitle;
+
+  /// No description provided for @settingsDelayBeforeFirstAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay before first alert'**
+  String get settingsDelayBeforeFirstAlert;
+
+  /// No description provided for @settingsRepeatAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat alerts'**
+  String get settingsRepeatAlertsTitle;
+
+  /// No description provided for @settingsRepeatAlertsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrates the shoe at regular intervals if you remain seated'**
+  String get settingsRepeatAlertsSubtitle;
+
+  /// No description provided for @settingsRepeatCooldownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat delay (Cooldown / Snooze)'**
+  String get settingsRepeatCooldownLabel;
+
+  /// No description provided for @settingsActiveSurveillanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Surveillance Mode'**
+  String get settingsActiveSurveillanceTitle;
+
+  /// No description provided for @settingsActiveSurveillanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps connection active with screen off for recording and telemetry'**
+  String get settingsActiveSurveillanceSubtitle;
+
+  /// No description provided for @settingsActiveSurveillanceDisabledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Surveillance Mode disabled.'**
+  String get settingsActiveSurveillanceDisabledSnack;
+
+  /// No description provided for @settingsActiveSurveillanceAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping the BLE/MQTT gateway active with the screen off is currently limited to Android. iOS is not supported for this mode due to OS background restrictions.'**
+  String get settingsActiveSurveillanceAndroidOnly;
+
+  /// No description provided for @settingsBatterySmartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart battery management'**
+  String get settingsBatterySmartTitle;
+
+  /// No description provided for @settingsBatterySmartDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A persistent notification stays visible while surveillance is active.\nIf the shoe is powered off or out of range for more than 5 minutes, the service stops automatically to save battery.'**
+  String get settingsBatterySmartDesc;
+
+  /// No description provided for @settingsFallDetectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'FALL DETECTION'**
+  String get settingsFallDetectionHeader;
+
+  /// No description provided for @settingsInactivityHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PROLONGED INACTIVITY REMINDER'**
+  String get settingsInactivityHeader;
+
+  /// No description provided for @settingsCalibrationHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'SENSOR CALIBRATION (ATTITUDE)'**
+  String get settingsCalibrationHeader;
+
+  /// No description provided for @settingsCalibrationZeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attitude calibration (Zero gravity)'**
+  String get settingsCalibrationZeroTitle;
+
+  /// No description provided for @settingsCalibrationZeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalibrates horizontality and mechanical tilt compensation'**
+  String get settingsCalibrationZeroSubtitle;
+
+  /// No description provided for @settingsHealthIntegrationsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'HEALTH INTEGRATIONS (CONNECTIVITY)'**
+  String get settingsHealthIntegrationsHeader;
+
+  /// No description provided for @healthConnectSubtitleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Export shoe steps to your health apps (Google Fit, etc.)'**
+  String get healthConnectSubtitleDefault;
+
+  /// No description provided for @healthConnectSubtitleSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Active • Last sync: {time}'**
+  String healthConnectSubtitleSynced(String time);
+
+  /// No description provided for @healthConnectDisabledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Health Connect sync disabled.'**
+  String get healthConnectDisabledSnack;
+
+  /// No description provided for @healthConnectAndroidOnlySnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Health Connect is only available on Android devices.'**
+  String get healthConnectAndroidOnlySnack;
+
+  /// No description provided for @healthConnectEnabledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Health Connect sync enabled!'**
+  String get healthConnectEnabledSnack;
+
+  /// No description provided for @healthConnectPermissionDeniedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied by user.'**
+  String get healthConnectPermissionDeniedSnack;
+
+  /// No description provided for @healthConnectInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect required'**
+  String get healthConnectInstallTitle;
+
+  /// No description provided for @healthConnectInstallContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Health Connect is not installed on this device.\n\nWould you like to open Google Play Store to install it and enable synchronization?'**
+  String get healthConnectInstallContent;
+
+  /// No description provided for @healthConnectInstallLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get healthConnectInstallLater;
+
+  /// No description provided for @healthConnectInstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get healthConnectInstallAction;
+
+  /// No description provided for @firmwareUpdateScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OTA Firmware Update'**
+  String get firmwareUpdateScreenTitle;
+
+  /// No description provided for @firmwareUpToDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware already up to date'**
+  String get firmwareUpToDateTitle;
+
+  /// No description provided for @firmwareUpToDateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The version installed on the shoe ({installed}) is already equal to or newer than the selected cloud release ({cloud}).\n\nDo you want to force re-downloading and flashing this version?'**
+  String firmwareUpToDateMessage(String installed, String cloud);
+
+  /// No description provided for @firmwareForceDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Force download'**
+  String get firmwareForceDownload;
+
+  /// No description provided for @firmwareDownloadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary downloaded successfully ({sizeKb} KB). SHA-256 verified!'**
+  String firmwareDownloadSuccess(String sizeKb);
+
+  /// No description provided for @firmwareSha256Mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert: Calculated SHA-256 hash does not match the official digest.'**
+  String get firmwareSha256Mismatch;
+
+  /// No description provided for @firmwareDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String firmwareDownloadFailed(String error);
+
+  /// No description provided for @firmwareNoBleDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'No shoe connected via BLE.'**
+  String get firmwareNoBleDevice;
+
+  /// No description provided for @firmwareSelectBinaryPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or load a binary file.'**
+  String get firmwareSelectBinaryPrompt;
+
+  /// No description provided for @firmwareCorruptedSha256.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot flash a binary with a corrupted SHA-256 digest.'**
+  String get firmwareCorruptedSha256;
+
+  /// No description provided for @firmwareLaunchOtaButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start OTA Update'**
+  String get firmwareLaunchOtaButton;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../services/auth/auth_service.dart';
 
 /// HealthKicks user authentication screen via SSO (Google / Microsoft Azure).
@@ -45,6 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
     final primaryColor = theme.colorScheme.primary;
     final isServiceLoading = widget.authService.state == AuthState.loading || _isLoading;
     final errorMessage = widget.authService.lastError;
@@ -79,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Plateforme d\'analyse biomécanique & passerelle IoT',
+                    l10n.loginPlatformTagline,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.grey.shade600,
@@ -114,14 +116,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Active loading indicator
                   if (isServiceLoading) ...[
-                    const Center(
+                    Center(
                       child: Column(
                         children: [
-                          CircularProgressIndicator(strokeWidth: 3),
-                          SizedBox(height: 16),
+                          const CircularProgressIndicator(strokeWidth: 3),
+                          const SizedBox(height: 16),
                           Text(
-                            'Authentification en cours...',
-                            style: TextStyle(fontSize: 13, color: Colors.grey),
+                            l10n.loginAuthenticating,
+                            style: const TextStyle(fontSize: 13, color: Colors.grey),
                           ),
                         ],
                       ),
@@ -132,9 +134,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   // SSO Authentication buttons
                   OutlinedButton.icon(
                     icon: const Icon(Icons.g_mobiledata, size: 28),
-                    label: const Text(
-                      'Continuer avec Google',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    label: Text(
+                      l10n.loginContinueWithGoogle,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
@@ -153,9 +155,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   OutlinedButton.icon(
                     icon: const Icon(Icons.window, size: 20),
-                    label: const Text(
-                      'Continuer avec Microsoft / Azure',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    label: Text(
+                      l10n.loginContinueWithMicrosoft,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../models/log_entry_model.dart';
 import '../../services/log_export_service.dart';
 import '../widgets/log_export_dialog.dart';
@@ -112,11 +113,12 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
   }
 
   void _openEmailExportDialog() {
+    final l10n = appLocalizationsOf(context);
     if (widget.logs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Le journal d\'événements est vide.'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(l10n.eventLogsEmptySnack),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -136,15 +138,16 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
   }
 
   void _confirmClearLogs() {
+    final l10n = appLocalizationsOf(context);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Effacer les logs'),
-        content: const Text('Voulez-vous vraiment effacer tous les événements du journal local ?'),
+        title: Text(l10n.eventLogsClearDialogTitle),
+        content: Text(l10n.eventLogsClearDialogContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -152,7 +155,7 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
               widget.onClearLogs();
               setState(() {});
             },
-            child: const Text('Effacer'),
+            child: Text(l10n.eventLogsClearConfirm),
           ),
         ],
       ),
@@ -162,21 +165,22 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
     final isDark = theme.brightness == Brightness.dark;
     final filtered = _filteredLogs;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Journal d\'événements'),
+        title: Text(l10n.eventLogsScreenTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.email_outlined),
-            tooltip: 'Exporter par email',
+            tooltip: l10n.eventLogsExportTooltip,
             onPressed: widget.onExportLogs ?? _openEmailExportDialog,
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
-            tooltip: 'Effacer le journal',
+            tooltip: l10n.eventLogsClearTooltip,
             onPressed: _confirmClearLogs,
           ),
         ],
@@ -189,7 +193,7 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Rechercher dans les logs...',
+                hintText: l10n.eventLogsSearchHint,
                 prefixIcon: const Icon(Icons.search, size: 20),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -254,8 +258,8 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
                           const SizedBox(height: 8),
                           Text(
                             widget.logs.isEmpty
-                                ? 'Aucun événement enregistré.'
-                                : 'Aucun log ne correspond au filtre.',
+                                ? l10n.eventLogsNoEvents
+                                : l10n.eventLogsNoFilterMatch,
                             style: TextStyle(
                               color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               fontSize: 13,
@@ -275,9 +279,9 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
                             await LogExportService.copyToClipboard(entry.toFormattedLine());
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Ligne de log copiée !'),
-                                  duration: Duration(seconds: 1),
+                                SnackBar(
+                                  content: Text(l10n.eventLogsLineCopied),
+                                  duration: const Duration(seconds: 1),
                                 ),
                               );
                             }
@@ -338,12 +342,12 @@ class _EventLogsScreenState extends State<EventLogsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Total : ${filtered.length} / ${widget.logs.length} événements',
+                  l10n.eventLogsTotalCount(filtered.length, widget.logs.length),
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.arrow_downward, size: 16),
-                  label: const Text('En bas', style: TextStyle(fontSize: 12)),
+                  label: Text(l10n.eventLogsScrollBottom, style: const TextStyle(fontSize: 12)),
                   onPressed: _scrollToBottom,
                 ),
               ],

@@ -407,4 +407,449 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get studioGaugeErrorFallback =>
       'Er is een fout opgetreden tijdens de opname.';
+
+  @override
+  String get fallAlertTitleAcknowledged => 'Hulp bevestigd';
+
+  @override
+  String get fallAlertTitleExhausted =>
+      'Geen contactpersoon reageerde — Bel 112';
+
+  @override
+  String get fallAlertTitleEscalating => 'Melding verzonden naar uw contacten';
+
+  @override
+  String get fallAlertTitlePending => 'Val gedetecteerd — Gaat het?';
+
+  @override
+  String get fallAlertSecondsUnit => 'seconden';
+
+  @override
+  String get fallAlertPendingDesc =>
+      'Als u niet reageert, wordt er een melding naar uw noodcontacten gestuurd.';
+
+  @override
+  String fallAlertEscalatingRankTotal(int rank, int total) {
+    return 'Melding verzonden naar contact #$rank van $total — Wachten op bevestiging…';
+  }
+
+  @override
+  String fallAlertEscalatingRankOnly(int rank) {
+    return 'Melding verzonden naar contact #$rank — Wachten op bevestiging…';
+  }
+
+  @override
+  String get fallAlertEscalatingGeneric =>
+      'Melding verzonden — Wachten op bevestiging…';
+
+  @override
+  String get fallAlertDefaultContactName => 'Een contactpersoon';
+
+  @override
+  String fallAlertAcknowledgedBy(String name) {
+    return 'Wees gerust: $name heeft uw melding opgepakt';
+  }
+
+  @override
+  String get fallAlertExhaustedDesc =>
+      'Geen enkele contactpersoon kon op tijd bevestigen. Neem onmiddellijk contact op met de hulpdiensten.';
+
+  @override
+  String get fallAlertCloseScreen => 'Scherm sluiten';
+
+  @override
+  String get fallAlertImOkayCancel => 'Het gaat goed (Melding annuleren)';
+
+  @override
+  String get fallAlertNeedHelpNow => 'Ik heb nu hulp nodig';
+
+  @override
+  String get fallAlertCall112 => 'Bel 112';
+
+  @override
+  String get eventsHistoryTitle => 'Gebeurtenisgeschiedenis';
+
+  @override
+  String get eventsFilterAll => 'Alle';
+
+  @override
+  String get eventsFilterFalls => 'Vallen / Noodgevallen';
+
+  @override
+  String get eventsFilterImpacts => 'Impacts';
+
+  @override
+  String get eventsFilterActivity => 'Activiteit';
+
+  @override
+  String get eventsEmptyTitle => 'Geen gebeurtenissen gedetecteerd';
+
+  @override
+  String get eventsEmptySubtitle =>
+      'Biomechanische meldingen en gebeurtenissen voor deze categorie verschijnen hier.';
+
+  @override
+  String get eventsLoadErrorTitle => 'Laadfout';
+
+  @override
+  String get eventsLoadErrorFallback => 'Er is een netwerkfout opgetreden.';
+
+  @override
+  String get eventLogsEmptySnack => 'Het gebeurtenislogboek is leeg.';
+
+  @override
+  String get eventLogsClearDialogTitle => 'Logs wissen';
+
+  @override
+  String get eventLogsClearDialogContent =>
+      'Weet u zeker dat u alle gebeurtenissen uit het lokale logboek wilt wissen?';
+
+  @override
+  String get eventLogsClearConfirm => 'Wissen';
+
+  @override
+  String get eventLogsScreenTitle => 'Gebeurtenislogboek';
+
+  @override
+  String get eventLogsExportTooltip => 'Exporteren via e-mail';
+
+  @override
+  String get eventLogsClearTooltip => 'Logboek wissen';
+
+  @override
+  String get eventLogsSearchHint => 'Zoeken in logs...';
+
+  @override
+  String get eventLogsNoEvents => 'Geen gebeurtenissen geregistreerd.';
+
+  @override
+  String get eventLogsNoFilterMatch =>
+      'Geen logs komen overeen met het filter.';
+
+  @override
+  String get eventLogsLineCopied => 'Logregel gekopieerd!';
+
+  @override
+  String eventLogsTotalCount(int filtered, int total) {
+    return 'Totaal: $filtered / $total gebeurtenissen';
+  }
+
+  @override
+  String get eventLogsScrollBottom => 'Omlaag';
+
+  @override
+  String get stepsHistoryScreenTitle => 'Stappengeschiedenis';
+
+  @override
+  String get stepsSyncingSnack => 'Stappen synchroniseren met de server...';
+
+  @override
+  String get stepsSyncSuccessSnack => 'Synchronisatie geslaagd!';
+
+  @override
+  String get stepsSyncPartialSnack =>
+      'Gedeeltelijke of uitgestelde synchronisatie.';
+
+  @override
+  String get stepsSyncNowTooltip => 'Nu synchroniseren';
+
+  @override
+  String get stepsLast7Days => 'Laatste 7 dagen';
+
+  @override
+  String get stepsLast30Days => 'Laatste 30 dagen';
+
+  @override
+  String get stepsAveragePerDay => 'Gem. / dag';
+
+  @override
+  String get stepsBestDay => 'Beste dag';
+
+  @override
+  String get stepsTotalAccumulated => 'Totaal';
+
+  @override
+  String get stepsLegendWalk => 'Wandelen';
+
+  @override
+  String get stepsLegendRun => 'Hardlopen';
+
+  @override
+  String get stepsLegendStairs => 'Trappen';
+
+  @override
+  String get stepsLegendOther => 'Overig';
+
+  @override
+  String get stepsDailyBreakdown => 'Dagelijks overzicht';
+
+  @override
+  String stepsCountLabel(int count) {
+    return '$count stappen';
+  }
+
+  @override
+  String stepsWalkCount(int count) {
+    return 'Wandelen: $count';
+  }
+
+  @override
+  String stepsRunCount(int count) {
+    return 'Hardlopen: $count';
+  }
+
+  @override
+  String stepsStairsCount(int count) {
+    return 'Trappen: $count';
+  }
+
+  @override
+  String stepsOtherCount(int count) {
+    return 'Overig: $count';
+  }
+
+  @override
+  String gatewayBleConnectedTooltip(String device, int mtu) {
+    return 'Bluetooth verbonden ($device, MTU: $mtu)';
+  }
+
+  @override
+  String get gatewayBleScanningTooltip => 'Bluetooth: Zoeken...';
+
+  @override
+  String get gatewayBleConnectingTooltip => 'Bluetooth: Verbinden...';
+
+  @override
+  String get gatewayBleDisconnectedTooltip => 'Bluetooth niet verbonden';
+
+  @override
+  String gatewayMqttConnectedTooltip(String region) {
+    return 'AWS IoT Core: Verbonden (Poort 443 WSS, $region)';
+  }
+
+  @override
+  String get gatewayMqttDisconnectedTooltip => 'AWS IoT Core: Niet verbonden';
+
+  @override
+  String gatewayShoeLabel(String deviceId) {
+    return 'Schoen $deviceId';
+  }
+
+  @override
+  String get loginPlatformTagline =>
+      'Biomechanisch analyseplatform & IoT-gateway';
+
+  @override
+  String get loginAuthenticating => 'Authenticeren...';
+
+  @override
+  String get loginContinueWithGoogle => 'Doorgaan met Google';
+
+  @override
+  String get loginContinueWithMicrosoft => 'Doorgaan met Microsoft / Azure';
+
+  @override
+  String get settingsAccountSectionHeader => 'ACCOUNT & PROFIEL';
+
+  @override
+  String get settingsDefaultUserName => 'Gebruiker';
+
+  @override
+  String get settingsSystemInfoHeader => 'SYSTEEMINFORMATIE';
+
+  @override
+  String get settingsMobileAppTitle => 'Mobiele applicatie';
+
+  @override
+  String get settingsFirmwareTileTitle => 'Firmware slimme schoen (ESP32-S3)';
+
+  @override
+  String get settingsGatewaySectionHeader => 'GATEWAY & CONNECTIVITEIT';
+
+  @override
+  String settingsBleConnectedMtu(int mtu) {
+    return 'Verbonden (MTU: $mtu)';
+  }
+
+  @override
+  String get settingsBleScanning => 'Scannen...';
+
+  @override
+  String get settingsBleConnecting => 'Verbinden...';
+
+  @override
+  String settingsTargetDevice(String deviceName) {
+    return 'Doelapparaat: $deviceName';
+  }
+
+  @override
+  String get settingsRescanBle => 'Opnieuw scannen';
+
+  @override
+  String get settingsCalibrateShoeAttitude => 'Sensorkanteling kalibreren';
+
+  @override
+  String get settingsMqttGatewayDesc =>
+      'WebSockets MQTT SigV4-gateway (Poort 443)';
+
+  @override
+  String get settingsReconnectCloudMqtt => 'Cloud MQTT opnieuw verbinden';
+
+  @override
+  String get settingsFallSensitivityTitle => 'Gevoeligheid valdetectie';
+
+  @override
+  String get settingsFallSensitivitySubtitle =>
+      'Pas de betrouwbaarheidsdrempel aan voor meldingen';
+
+  @override
+  String get settingsBleSyncedLive => 'Live gesynchroniseerd met de schoen';
+
+  @override
+  String get settingsBleSyncOnNextConnect =>
+      'Wordt gesynchroniseerd bij de volgende BLE-verbinding';
+
+  @override
+  String get settingsSedentaryAlertTitle => 'Inactiviteitsmelding';
+
+  @override
+  String get settingsSedentaryAlertSubtitle =>
+      'Subtiele trilling van de schoen na langdurige inactiviteit';
+
+  @override
+  String get settingsDelayBeforeFirstAlert => 'Vertraging vóór eerste melding';
+
+  @override
+  String get settingsRepeatAlertsTitle => 'Meldingen herhalen';
+
+  @override
+  String get settingsRepeatAlertsSubtitle =>
+      'Laat de schoen regelmatig opnieuw trillen als u blijft zitten';
+
+  @override
+  String get settingsRepeatCooldownLabel =>
+      'Herhaalinterval (Cooldown / Snooze)';
+
+  @override
+  String get settingsActiveSurveillanceTitle => 'Actieve bewakingsmodus';
+
+  @override
+  String get settingsActiveSurveillanceSubtitle =>
+      'Houdt de verbinding actief met uitgeschakeld scherm voor opname en telemetrie';
+
+  @override
+  String get settingsActiveSurveillanceDisabledSnack =>
+      'Actieve bewakingsmodus uitgeschakeld.';
+
+  @override
+  String get settingsActiveSurveillanceAndroidOnly =>
+      'Het actief houden van de BLE/MQTT-gateway met uitgeschakeld scherm is momenteel beperkt tot Android. iOS ondersteunt deze modus niet vanwege achtergrondbeperkingen.';
+
+  @override
+  String get settingsBatterySmartTitle => 'Slim batterijbeheer';
+
+  @override
+  String get settingsBatterySmartDesc =>
+      'Een permanente melding blijft zichtbaar zolang bewaking actief is.\nAls de schoen langer dan 5 minuten uitstaat of buiten bereik is, stopt de service automatisch om batterij te besparen.';
+
+  @override
+  String get settingsFallDetectionHeader => 'VALDETECTIE';
+
+  @override
+  String get settingsInactivityHeader => 'HERINNERING LANGDURIGE INACTIVITEIT';
+
+  @override
+  String get settingsCalibrationHeader => 'SENSORKALIBRATIE (HOUDING)';
+
+  @override
+  String get settingsCalibrationZeroTitle =>
+      'Houdingskalibratie (Nul-zwaartekracht)';
+
+  @override
+  String get settingsCalibrationZeroSubtitle =>
+      'Herkalibreert horizontaliteit en mechanische kantelcompensatie';
+
+  @override
+  String get settingsHealthIntegrationsHeader =>
+      'GEZONDHEIDSINTEGRATIES (CONNECTIVITY)';
+
+  @override
+  String get healthConnectSubtitleDefault =>
+      'Exporteer stappen van de schoen naar uw gezondheidsapps (Google Fit, enz.)';
+
+  @override
+  String healthConnectSubtitleSynced(String time) {
+    return 'Actief • Laatste synchro: $time';
+  }
+
+  @override
+  String get healthConnectDisabledSnack =>
+      'Google Health Connect-synchronisatie uitgeschakeld.';
+
+  @override
+  String get healthConnectAndroidOnlySnack =>
+      'Google Health Connect is alleen beschikbaar op Android-apparaten.';
+
+  @override
+  String get healthConnectEnabledSnack =>
+      'Google Health Connect-synchronisatie ingeschakeld!';
+
+  @override
+  String get healthConnectPermissionDeniedSnack =>
+      'Toestemming geweigerd door gebruiker.';
+
+  @override
+  String get healthConnectInstallTitle => 'Health Connect vereist';
+
+  @override
+  String get healthConnectInstallContent =>
+      'Google Health Connect is niet op dit apparaat geïnstalleerd.\n\nWilt u de Google Play Store openen om het te installeren en synchronisatie in te schakelen?';
+
+  @override
+  String get healthConnectInstallLater => 'Later';
+
+  @override
+  String get healthConnectInstallAction => 'Installeren';
+
+  @override
+  String get firmwareUpdateScreenTitle => 'OTA-firmware-update';
+
+  @override
+  String get firmwareUpToDateTitle => 'Firmware al up-to-date';
+
+  @override
+  String firmwareUpToDateMessage(String installed, String cloud) {
+    return 'De versie op de schoen ($installed) is al gelijk aan of nieuwer dan de geselecteerde cloudrelease ($cloud).\n\nWilt u het opnieuw downloaden en flashen forceren?';
+  }
+
+  @override
+  String get firmwareForceDownload => 'Download forceren';
+
+  @override
+  String firmwareDownloadSuccess(String sizeKb) {
+    return 'Binair bestand gedownload ($sizeKb KB). SHA-256 geverifieerd!';
+  }
+
+  @override
+  String get firmwareSha256Mismatch =>
+      'Waarschuwing: Berekende SHA-256-hash komt niet overeen met de officiële waarde.';
+
+  @override
+  String firmwareDownloadFailed(String error) {
+    return 'Download mislukt: $error';
+  }
+
+  @override
+  String get firmwareNoBleDevice => 'Geen schoen verbonden via BLE.';
+
+  @override
+  String get firmwareSelectBinaryPrompt =>
+      'Selecteer of laad een binair bestand.';
+
+  @override
+  String get firmwareCorruptedSha256 =>
+      'Kan geen binair bestand flashen met een ongeldige SHA-256-hash.';
+
+  @override
+  String get firmwareLaunchOtaButton => 'OTA-update starten';
 }

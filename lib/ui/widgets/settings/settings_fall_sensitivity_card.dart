@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../services/ble/ble_footwear_client.dart';
 import '../../../services/fall_sensitivity_settings_service.dart';
 import 'fall_cooldown_slider.dart';
@@ -21,6 +22,7 @@ class SettingsFallSensitivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
@@ -46,7 +48,7 @@ class SettingsFallSensitivityCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Sensibilité de détection des chutes',
+                        l10n.settingsFallSensitivityTitle,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -55,7 +57,7 @@ class SettingsFallSensitivityCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Ajustez le seuil de confiance pour déclencher les alertes',
+                        l10n.settingsFallSensitivitySubtitle,
                         style: TextStyle(
                           fontSize: 13,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -99,8 +101,8 @@ class SettingsFallSensitivityCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     isBleReady
-                        ? 'Synchronisé en direct avec la chaussure'
-                        : 'Sera synchronisé dès la prochaine connexion BLE',
+                        ? l10n.settingsBleSyncedLive
+                        : l10n.settingsBleSyncOnNextConnect,
                     style: TextStyle(
                       fontSize: 11,
                       color: isBleReady ? Colors.green.shade700 : Colors.grey.shade600,

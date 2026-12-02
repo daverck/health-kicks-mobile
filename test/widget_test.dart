@@ -31,9 +31,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('HealthKicks'), findsOneWidget);
-    expect(find.text('Continuer avec Google'), findsOneWidget);
-    expect(find.text('Continuer avec Microsoft / Azure'), findsOneWidget);
-    expect(find.text('Se connecter'), findsNothing);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with Microsoft / Azure'), findsOneWidget);
+    expect(find.text('Sign in'), findsNothing);
     expect(find.byIcon(Icons.settings), findsNothing);
     expect(find.textContaining('Serveur Backend'), findsNothing);
   });

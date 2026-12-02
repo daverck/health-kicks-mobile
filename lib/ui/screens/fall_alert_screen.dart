@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../controllers/fall_alert_controller.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Full-screen high-contrast emergency overlay displayed when a live fall is detected.
 /// Contract reference: contracts/fall_alerting.md (Sections 3.B & 7.B)
@@ -44,11 +45,11 @@ class FallAlertScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _buildHeader(state),
+                            _buildHeader(context, state),
                             const SizedBox(height: 16),
-                            _buildBody(state),
+                            _buildBody(context, state),
                             const SizedBox(height: 20),
-                            _buildActions(state),
+                            _buildActions(context, state),
                           ],
                         ),
                       ),
@@ -63,27 +64,28 @@ class FallAlertScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(String state) {
+  Widget _buildHeader(BuildContext context, String state) {
+    final l10n = appLocalizationsOf(context);
     IconData icon;
     String title;
 
     switch (state) {
       case 'ACKNOWLEDGED':
         icon = Icons.verified_user_rounded;
-        title = 'Prise en charge confirmée';
+        title = l10n.fallAlertTitleAcknowledged;
         break;
       case 'EXHAUSTED':
         icon = Icons.phone_in_talk_rounded;
-        title = 'Aucun proche n\'a répondu — Appeler le 112';
+        title = l10n.fallAlertTitleExhausted;
         break;
       case 'ESCALATING':
         icon = Icons.notifications_active_rounded;
-        title = 'Alerte envoyée à vos proches';
+        title = l10n.fallAlertTitleEscalating;
         break;
       case 'PENDING':
       default:
         icon = Icons.warning_amber_rounded;
-        title = 'Chute détectée — Ça va ?';
+        title = l10n.fallAlertTitlePending;
         break;
     }
 
@@ -109,7 +111,8 @@ class FallAlertScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBody(String state) {
+  Widget _buildBody(BuildContext context, String state) {
+    final l10n = appLocalizationsOf(context);
     if (state == 'PENDING') {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -136,9 +139,9 @@ class FallAlertScreen extends StatelessWidget {
                     height: 1.0,
                   ),
                 ),
-                const Text(
-                  'secondes',
-                  style: TextStyle(
+                Text(
+                  l10n.fallAlertSecondsUnit,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white70,
@@ -148,10 +151,10 @@ class FallAlertScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Sans réponse de votre part, une alerte sera envoyée à vos proches d\'urgence.',
+          Text(
+            l10n.fallAlertPendingDesc,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w500,
               color: Colors.white,
@@ -166,13 +169,11 @@ class FallAlertScreen extends StatelessWidget {
       final total = controller.contactsTotal;
       final String statusText;
       if (rank > 0 && total > 0) {
-        statusText =
-            'Alerte envoyée au proche n°$rank sur $total — En attente de confirmation…';
+        statusText = l10n.fallAlertEscalatingRankTotal(rank, total);
       } else if (rank > 0) {
-        statusText =
-            'Alerte envoyée au proche n°$rank — En attente de confirmation…';
+        statusText = l10n.fallAlertEscalatingRankOnly(rank);
       } else {
-        statusText = 'Alerte transmise — En attente de confirmation…';
+        statusText = l10n.fallAlertEscalatingGeneric;
       }
 
       return Container(
@@ -206,7 +207,7 @@ class FallAlertScreen extends StatelessWidget {
       final name = (controller.acknowledgedByName != null &&
               controller.acknowledgedByName!.trim().isNotEmpty)
           ? controller.acknowledgedByName!.trim()
-          : 'Un proche';
+          : l10n.fallAlertDefaultContactName;
 
       return Container(
         padding: const EdgeInsets.all(24),
@@ -216,7 +217,7 @@ class FallAlertScreen extends StatelessWidget {
           border: Border.all(color: Colors.white54, width: 2),
         ),
         child: Text(
-          'Rassurez-vous : $name a pris en charge votre alerte',
+          l10n.fallAlertAcknowledgedBy(name),
           key: const Key('fall_alert_acknowledged_text'),
           textAlign: TextAlign.center,
           style: const TextStyle(
@@ -237,11 +238,11 @@ class FallAlertScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.amberAccent, width: 2),
       ),
-      child: const Text(
-        'Aucun proche n\'a pu confirmer la prise en charge dans le délai imparti. Contactez immédiatement les secours.',
-        key: Key('fall_alert_exhausted_text'),
+      child: Text(
+        l10n.fallAlertExhaustedDesc,
+        key: const Key('fall_alert_exhausted_text'),
         textAlign: TextAlign.center,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -251,7 +252,8 @@ class FallAlertScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActions(String state) {
+  Widget _buildActions(BuildContext context, String state) {
+    final l10n = appLocalizationsOf(context);
     if (state == 'ACKNOWLEDGED') {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,11 +275,11 @@ class FallAlertScreen extends StatelessWidget {
               ),
               onPressed: controller.dismissAlertScreen,
               icon: const Icon(Icons.check_circle_outline, size: 28),
-              label: const Text('Fermer l\'écran'),
+              label: Text(l10n.fallAlertCloseScreen),
             ),
           ),
           const SizedBox(height: 12),
-          _buildCall112Button(isPrimary: false),
+          _buildCall112Button(l10n, isPrimary: false),
         ],
       );
     }
@@ -286,7 +288,7 @@ class FallAlertScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildCall112Button(isPrimary: true),
+          _buildCall112Button(l10n, isPrimary: true),
           const SizedBox(height: 16),
           SizedBox(
             height: 58,
@@ -305,7 +307,7 @@ class FallAlertScreen extends StatelessWidget {
               ),
               onPressed: controller.dismissAlertScreen,
               icon: const Icon(Icons.check_rounded, size: 24),
-              label: const Text('Je vais bien (Annuler l\'alerte)'),
+              label: Text(l10n.fallAlertImOkayCancel),
             ),
           ),
         ],
@@ -315,7 +317,7 @@ class FallAlertScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. "Je vais bien (Annuler l'alerte)" - prominent green button
+        // 1. "I'm okay (Cancel alert)" - prominent green button
         SizedBox(
           height: 68,
           child: ElevatedButton.icon(
@@ -333,12 +335,12 @@ class FallAlertScreen extends StatelessWidget {
             ),
             onPressed: controller.cancelByUser,
             icon: const Icon(Icons.thumb_up_alt_rounded, size: 28),
-            label: const Text('Je vais bien (Annuler l\'alerte)'),
+            label: Text(l10n.fallAlertImOkayCancel),
           ),
         ),
         const SizedBox(height: 14),
 
-        // 2. "J'ai besoin d'aide maintenant" (only during PENDING)
+        // 2. "I need help now" (only during PENDING)
         if (state == 'PENDING') ...[
           SizedBox(
             height: 64,
@@ -357,19 +359,19 @@ class FallAlertScreen extends StatelessWidget {
               ),
               onPressed: controller.confirmEmergencyNow,
               icon: const Icon(Icons.sos_rounded, size: 28),
-              label: const Text('J\'ai besoin d\'aide maintenant'),
+              label: Text(l10n.fallAlertNeedHelpNow),
             ),
           ),
           const SizedBox(height: 14),
         ],
 
-        // 3. "Appeler le 112"
-        _buildCall112Button(isPrimary: false),
+        // 3. "Call 112"
+        _buildCall112Button(l10n, isPrimary: false),
       ],
     );
   }
 
-  Widget _buildCall112Button({required bool isPrimary}) {
+  Widget _buildCall112Button(AppLocalizations l10n, {required bool isPrimary}) {
     return SizedBox(
       height: isPrimary ? 76 : 58,
       child: ElevatedButton.icon(
@@ -390,7 +392,7 @@ class FallAlertScreen extends StatelessWidget {
         ),
         onPressed: controller.callEmergency112,
         icon: Icon(Icons.phone_forwarded_rounded, size: isPrimary ? 32 : 24),
-        label: const Text('Appeler le 112'),
+        label: Text(l10n.fallAlertCall112),
       ),
     );
   }

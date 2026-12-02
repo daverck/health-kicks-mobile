@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../models/activity_detection_model.dart';
 import '../../models/detection_event.dart';
 import '../../models/hitl/hitl_detection_item.dart';
@@ -57,12 +58,12 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
   final ScrollController _scrollController = ScrollController();
   String? _selectedEventId;
 
-  final List<CategoryFilterOption> _filters = const [
-    CategoryFilterOption(id: 'all', label: 'Tous', icon: Icons.select_all_rounded),
-    CategoryFilterOption(id: 'falls', label: 'Chutes / Urgences', icon: Icons.warning_amber_rounded),
-    CategoryFilterOption(id: 'impacts', label: 'Impacts', icon: Icons.bolt_rounded),
-    CategoryFilterOption(id: 'activity', label: 'Activité', icon: Icons.directions_walk_rounded),
-  ];
+  List<CategoryFilterOption> _buildFilters(AppLocalizations l10n) => [
+        CategoryFilterOption(id: 'all', label: l10n.eventsFilterAll, icon: Icons.select_all_rounded),
+        CategoryFilterOption(id: 'falls', label: l10n.eventsFilterFalls, icon: Icons.warning_amber_rounded),
+        CategoryFilterOption(id: 'impacts', label: l10n.eventsFilterImpacts, icon: Icons.bolt_rounded),
+        CategoryFilterOption(id: 'activity', label: l10n.eventsFilterActivity, icon: Icons.directions_walk_rounded),
+      ];
 
   @override
   void initState() {
@@ -118,6 +119,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
     final listenables = <Listenable>[_notifier];
     if (widget.hitlCoordinator != null) {
       listenables.add(widget.hitlCoordinator!);
@@ -127,7 +129,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Historique des Événements'),
+        title: Text(l10n.eventsHistoryTitle),
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge(listenables),
@@ -152,7 +154,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
 
               // 1. Horizontal Category Filter Chips Bar (applies to both nominal and HITL items)
               DetectionFilterBar(
-                filters: _filters,
+                filters: _buildFilters(l10n),
                 selectedCategory: _notifier.selectedCategory,
                 onSelected: (cat) => _notifier.setCategory(cat),
               ),
@@ -263,7 +265,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Aucun événement détecté',
+                  appLocalizationsOf(context).eventsEmptyTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -272,7 +274,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32.0),
                   child: Text(
-                    'Les alertes et événements biomécaniques enregistrés pour cette catégorie s\'afficheront ici.',
+                    appLocalizationsOf(context).eventsEmptySubtitle,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.grey.shade600,
@@ -305,7 +307,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Erreur de chargement',
+                  appLocalizationsOf(context).eventsLoadErrorTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.red,
@@ -315,7 +317,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    _notifier.errorMessage ?? 'Une erreur réseau est survenue.',
+                    _notifier.errorMessage ?? appLocalizationsOf(context).eventsLoadErrorFallback,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.grey.shade600,
@@ -326,7 +328,7 @@ class _DetectionEventsHistoryScreenState extends State<DetectionEventsHistoryScr
                 FilledButton.icon(
                   onPressed: () => _notifier.loadInitial(),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Réessayer'),
+                  label: Text(appLocalizationsOf(context).retry),
                 ),
               ],
             ),

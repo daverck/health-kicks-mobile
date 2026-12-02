@@ -404,4 +404,445 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studioGaugeErrorFallback => 'حدث خطأ أثناء التسجيل.';
+
+  @override
+  String get fallAlertTitleAcknowledged => 'تم تأكيد المساعدة';
+
+  @override
+  String get fallAlertTitleExhausted => 'لم يرد أي جهة اتصال — اتصل بالرقم 112';
+
+  @override
+  String get fallAlertTitleEscalating => 'تم إرسال التنبيه إلى جهات الاتصال';
+
+  @override
+  String get fallAlertTitlePending => 'تم اكتشاف سقوط — هل أنت بخير؟';
+
+  @override
+  String get fallAlertSecondsUnit => 'ثوانٍ';
+
+  @override
+  String get fallAlertPendingDesc =>
+      'في حال عدم الرد، سيتم إرسال تنبيه إلى جهات الاتصال في حالات الطوارئ.';
+
+  @override
+  String fallAlertEscalatingRankTotal(int rank, int total) {
+    return 'تم إرسال التنبيه إلى جهة الاتصال رقم $rank من $total — بانتظار التأكيد…';
+  }
+
+  @override
+  String fallAlertEscalatingRankOnly(int rank) {
+    return 'تم إرسال التنبيه إلى جهة الاتصال رقم $rank — بانتظار التأكيد…';
+  }
+
+  @override
+  String get fallAlertEscalatingGeneric =>
+      'تم إرسال التنبيه — بانتظار التأكيد…';
+
+  @override
+  String get fallAlertDefaultContactName => 'أحد المقربين';
+
+  @override
+  String fallAlertAcknowledgedBy(String name) {
+    return 'اطمئن: تولى $name التعامل مع تنبيهك';
+  }
+
+  @override
+  String get fallAlertExhaustedDesc =>
+      'لم يتمكن أي شخص من تأكيد المساعدة في الوقت المحدد. اتصل بخدمات الطوارئ فورًا.';
+
+  @override
+  String get fallAlertCloseScreen => 'إغلاق الشاشة';
+
+  @override
+  String get fallAlertImOkayCancel => 'أنا بخير (إلغاء التنبيه)';
+
+  @override
+  String get fallAlertNeedHelpNow => 'أحتاج إلى المساعدة الآن';
+
+  @override
+  String get fallAlertCall112 => 'الاتصال بالرقم 112';
+
+  @override
+  String get eventsHistoryTitle => 'سجل الأحداث';
+
+  @override
+  String get eventsFilterAll => 'الكل';
+
+  @override
+  String get eventsFilterFalls => 'السقوط / الطوارئ';
+
+  @override
+  String get eventsFilterImpacts => 'الصدمات';
+
+  @override
+  String get eventsFilterActivity => 'النشاط';
+
+  @override
+  String get eventsEmptyTitle => 'لم يتم اكتشاف أي أحداث';
+
+  @override
+  String get eventsEmptySubtitle =>
+      'ستظهر هنا التنبيهات والأحداث البيوميكانيكية المسجلة لهذه الفئة.';
+
+  @override
+  String get eventsLoadErrorTitle => 'خطأ في التحميل';
+
+  @override
+  String get eventsLoadErrorFallback => 'حدث خطأ في الشبكة.';
+
+  @override
+  String get eventLogsEmptySnack => 'سجل الأحداث فارغ.';
+
+  @override
+  String get eventLogsClearDialogTitle => 'مسح السجلات';
+
+  @override
+  String get eventLogsClearDialogContent =>
+      'هل تريد حقًا مسح جميع الأحداث من السجل المحلي؟';
+
+  @override
+  String get eventLogsClearConfirm => 'مسح';
+
+  @override
+  String get eventLogsScreenTitle => 'سجل الأحداث';
+
+  @override
+  String get eventLogsExportTooltip => 'تصدير عبر البريد الإلكتروني';
+
+  @override
+  String get eventLogsClearTooltip => 'مسح السجل';
+
+  @override
+  String get eventLogsSearchHint => 'البحث في السجلات...';
+
+  @override
+  String get eventLogsNoEvents => 'لم يتم تسجيل أي أحداث.';
+
+  @override
+  String get eventLogsNoFilterMatch => 'لا توجد سجلات تطابق عامل التصفية.';
+
+  @override
+  String get eventLogsLineCopied => 'تم نسخ سطر السجل!';
+
+  @override
+  String eventLogsTotalCount(int filtered, int total) {
+    return 'الإجمالي: $filtered / $total حدثًا';
+  }
+
+  @override
+  String get eventLogsScrollBottom => 'الأسفل';
+
+  @override
+  String get stepsHistoryScreenTitle => 'سجل الخطوات';
+
+  @override
+  String get stepsSyncingSnack => 'جارٍ مزامنة الخطوات مع الخادم...';
+
+  @override
+  String get stepsSyncSuccessSnack => 'تمت المزامنة بنجاح!';
+
+  @override
+  String get stepsSyncPartialSnack => 'مزامنة جزئية أو مؤجلة.';
+
+  @override
+  String get stepsSyncNowTooltip => 'المزامنة الآن';
+
+  @override
+  String get stepsLast7Days => 'آخر 7 أيام';
+
+  @override
+  String get stepsLast30Days => 'آخر 30 يومًا';
+
+  @override
+  String get stepsAveragePerDay => 'المتوسط اليومي';
+
+  @override
+  String get stepsBestDay => 'أفضل يوم';
+
+  @override
+  String get stepsTotalAccumulated => 'الإجمالي التراكمي';
+
+  @override
+  String get stepsLegendWalk => 'مشي';
+
+  @override
+  String get stepsLegendRun => 'جري';
+
+  @override
+  String get stepsLegendStairs => 'الدرج';
+
+  @override
+  String get stepsLegendOther => 'أخرى';
+
+  @override
+  String get stepsDailyBreakdown => 'التفصيل اليومي';
+
+  @override
+  String stepsCountLabel(int count) {
+    return '$count خطوة';
+  }
+
+  @override
+  String stepsWalkCount(int count) {
+    return 'مشي: $count';
+  }
+
+  @override
+  String stepsRunCount(int count) {
+    return 'جري: $count';
+  }
+
+  @override
+  String stepsStairsCount(int count) {
+    return 'الدرج: $count';
+  }
+
+  @override
+  String stepsOtherCount(int count) {
+    return 'أخرى: $count';
+  }
+
+  @override
+  String gatewayBleConnectedTooltip(String device, int mtu) {
+    return 'البلوتوث متصل ($device، MTU: $mtu)';
+  }
+
+  @override
+  String get gatewayBleScanningTooltip => 'البلوتوث: جارٍ البحث...';
+
+  @override
+  String get gatewayBleConnectingTooltip => 'البلوتوث: جارٍ الاتصال...';
+
+  @override
+  String get gatewayBleDisconnectedTooltip => 'البلوتوث غير متصل';
+
+  @override
+  String gatewayMqttConnectedTooltip(String region) {
+    return 'AWS IoT Core: متصل (المنفذ 443 WSS، $region)';
+  }
+
+  @override
+  String get gatewayMqttDisconnectedTooltip => 'AWS IoT Core: غير متصل';
+
+  @override
+  String gatewayShoeLabel(String deviceId) {
+    return 'الحذاء $deviceId';
+  }
+
+  @override
+  String get loginPlatformTagline =>
+      'منصة التحليل البيوميكانيكي وبوابة إنترنت الأشياء';
+
+  @override
+  String get loginAuthenticating => 'جارٍ المصادقة...';
+
+  @override
+  String get loginContinueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get loginContinueWithMicrosoft =>
+      'المتابعة باستخدام Microsoft / Azure';
+
+  @override
+  String get settingsAccountSectionHeader => 'الحساب والملف الشخصي';
+
+  @override
+  String get settingsDefaultUserName => 'المستخدم';
+
+  @override
+  String get settingsSystemInfoHeader => 'معلومات النظام';
+
+  @override
+  String get settingsMobileAppTitle => 'تطبيق الهاتف المحمول';
+
+  @override
+  String get settingsFirmwareTileTitle =>
+      'البرنامج الثابت للحذاء الذكي (ESP32-S3)';
+
+  @override
+  String get settingsGatewaySectionHeader => 'البوابة والاتصال';
+
+  @override
+  String settingsBleConnectedMtu(int mtu) {
+    return 'متصل (MTU: $mtu)';
+  }
+
+  @override
+  String get settingsBleScanning => 'جارٍ المسح...';
+
+  @override
+  String get settingsBleConnecting => 'جارٍ الاتصال...';
+
+  @override
+  String settingsTargetDevice(String deviceName) {
+    return 'الجهاز المستهدف: $deviceName';
+  }
+
+  @override
+  String get settingsRescanBle => 'إعادة المسح';
+
+  @override
+  String get settingsCalibrateShoeAttitude => 'معايرة ميل المستشعر';
+
+  @override
+  String get settingsMqttGatewayDesc =>
+      'بوابة WebSockets MQTT SigV4 (المنفذ 443)';
+
+  @override
+  String get settingsReconnectCloudMqtt => 'إعادة الاتصال بـ Cloud MQTT';
+
+  @override
+  String get settingsFallSensitivityTitle => 'حساسية اكتشاف السقوط';
+
+  @override
+  String get settingsFallSensitivitySubtitle =>
+      'اضبط عتبة الثقة لتفعيل التنبيهات';
+
+  @override
+  String get settingsBleSyncedLive => 'متزامن مباشرة مع الحذاء';
+
+  @override
+  String get settingsBleSyncOnNextConnect =>
+      'ستتم المزامنة عند اتصال BLE القادم';
+
+  @override
+  String get settingsSedentaryAlertTitle => 'تنبيه الخمول';
+
+  @override
+  String get settingsSedentaryAlertSubtitle =>
+      'اهتزاز خفيف في الحذاء بعد فترة طويلة من عدم الحركة';
+
+  @override
+  String get settingsDelayBeforeFirstAlert => 'المدة قبل أول تنبيه';
+
+  @override
+  String get settingsRepeatAlertsTitle => 'تكرار التنبيهات';
+
+  @override
+  String get settingsRepeatAlertsSubtitle =>
+      'يهتز الحذاء على فترات منتظمة إذا بقيت جالسًا';
+
+  @override
+  String get settingsRepeatCooldownLabel => 'مهلة التكرار (التهدئة / الغفوة)';
+
+  @override
+  String get settingsActiveSurveillanceTitle => 'وضع المراقبة النشطة';
+
+  @override
+  String get settingsActiveSurveillanceSubtitle =>
+      'يبقي الاتصال نشطًا عند إطفاء الشاشة للتسجيل والقياس عن بُعد';
+
+  @override
+  String get settingsActiveSurveillanceDisabledSnack =>
+      'تم تعطيل وضع المراقبة النشطة.';
+
+  @override
+  String get settingsActiveSurveillanceAndroidOnly =>
+      'إبقاء بوابة BLE/MQTT نشطة عند إطفاء الشاشة متاح حاليًا لنظام Android فقط ولا يدعم iOS بسبب قيود التشغيل في الخلفية.';
+
+  @override
+  String get settingsBatterySmartTitle => 'إدارة ذكية للبطارية';
+
+  @override
+  String get settingsBatterySmartDesc =>
+      'يظل إشعار دائم ظاهرًا طالما أن المراقبة نشطة.\nإذا أُغلق الحذاء أو خرج عن النطاق لأكثر من 5 دقائق، تتوقف الخدمة تلقائيًا لتوفير البطارية.';
+
+  @override
+  String get settingsFallDetectionHeader => 'اكتشاف السقوط';
+
+  @override
+  String get settingsInactivityHeader => 'تذكير الخمول المطوّل';
+
+  @override
+  String get settingsCalibrationHeader => 'معايرة المستشعر (الميل)';
+
+  @override
+  String get settingsCalibrationZeroTitle => 'معايرة الميل (تصفير الجاذبية)';
+
+  @override
+  String get settingsCalibrationZeroSubtitle =>
+      'يعيد معايرة الأفقية وتعويض الميل الميكانيكي';
+
+  @override
+  String get settingsHealthIntegrationsHeader => 'تكاملات الصحة (CONNECTIVITY)';
+
+  @override
+  String get healthConnectSubtitleDefault =>
+      'تصدير خطوات الحذاء إلى تطبيقات الصحة (Google Fit وغيرها)';
+
+  @override
+  String healthConnectSubtitleSynced(String time) {
+    return 'نشط • آخر مزامنة: $time';
+  }
+
+  @override
+  String get healthConnectDisabledSnack =>
+      'تم تعطيل مزامنة Google Health Connect.';
+
+  @override
+  String get healthConnectAndroidOnlySnack =>
+      'يتوفر Google Health Connect على أجهزة Android فقط.';
+
+  @override
+  String get healthConnectEnabledSnack =>
+      'تم تفعيل مزامنة Google Health Connect!';
+
+  @override
+  String get healthConnectPermissionDeniedSnack =>
+      'تم رفض الإذن من قِبل المستخدم.';
+
+  @override
+  String get healthConnectInstallTitle => 'مطلوب Health Connect';
+
+  @override
+  String get healthConnectInstallContent =>
+      'تطبيق Google Health Connect غير مثبت على هذا الجهاز.\n\nهل ترغب في فتح متجر Google Play لتثبيته وتفعيل المزامنة؟';
+
+  @override
+  String get healthConnectInstallLater => 'لاحقًا';
+
+  @override
+  String get healthConnectInstallAction => 'تثبيت';
+
+  @override
+  String get firmwareUpdateScreenTitle =>
+      'تحديث البرنامج الثابت عبر الهواء (OTA)';
+
+  @override
+  String get firmwareUpToDateTitle => 'البرنامج الثابت محدّث بالفعل';
+
+  @override
+  String firmwareUpToDateMessage(String installed, String cloud) {
+    return 'الإصدار المثبت على الحذاء ($installed) مماثل أو أحدث من الإصدار السحابي المحدد ($cloud).\n\nهل تريد فرض إعادة التنزيل والتثبيت؟';
+  }
+
+  @override
+  String get firmwareForceDownload => 'فرض التنزيل';
+
+  @override
+  String firmwareDownloadSuccess(String sizeKb) {
+    return 'تم تنزيل الملف الثنائي بنجاح ($sizeKb كيلوبايت). تم التحقق من SHA-256!';
+  }
+
+  @override
+  String get firmwareSha256Mismatch =>
+      'تنبيه: قيمة SHA-256 المحسوبة لا تطابق البصمة الرسمية.';
+
+  @override
+  String firmwareDownloadFailed(String error) {
+    return 'فشل التنزيل: $error';
+  }
+
+  @override
+  String get firmwareNoBleDevice => 'لا يوجد حذاء متصل عبر BLE.';
+
+  @override
+  String get firmwareSelectBinaryPrompt => 'يرجى تحديد أو تحميل ملف ثنائي.';
+
+  @override
+  String get firmwareCorruptedSha256 =>
+      'لا يمكن تثبيت ملف ثنائي ببصمة SHA-256 تالفة.';
+
+  @override
+  String get firmwareLaunchOtaButton => 'بدء التحديث عبر الهواء (OTA)';
 }
