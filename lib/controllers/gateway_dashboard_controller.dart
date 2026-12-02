@@ -1,19 +1,17 @@
 import 'dart:async';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../services/api/api_headers.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../core/config/app_config.dart';
 import '../core/permissions/permission_service.dart';
 import '../models/activity_detection_model.dart';
 import '../models/firmware_release_model.dart';
-import '../models/haptic_command_model.dart';
+import '../models/hitl/hitl_detection_item.dart';
 import '../models/log_entry_model.dart';
 import '../models/step_data_model.dart';
 import '../models/studio_command_model.dart';
 import '../models/studio_session_model.dart';
+import '../services/audio/studio_audio_feedback_service.dart';
 import '../services/auth/auth_service.dart';
 import '../services/background_surveillance_service.dart';
 import '../services/ble/ble_connection_manager.dart';
@@ -21,21 +19,21 @@ import '../services/ble/ble_footwear_client.dart';
 import '../services/fall_sensitivity_settings_service.dart';
 import '../services/firmware/firmware_service.dart';
 import '../services/gateway_coordinator.dart';
+import '../services/hitl/hitl_coordinator.dart';
 import '../services/inactivity_settings_service.dart';
 import '../services/local_storage/step_storage_service.dart';
 import '../services/mqtt/mqtt_gateway_service.dart';
+import '../services/sms/fall_sms_status_reporter.dart';
 import '../services/step_sync_service.dart';
 import '../services/studio/studio_api_service.dart';
 import '../ui/widgets/studio_session_dialog.dart';
 import 'dashboard_ble_coordinator.dart';
+import 'dashboard_ble_sync_coordinator.dart';
 import 'dashboard_firmware_coordinator.dart';
+import 'dashboard_log_store.dart';
 import 'dashboard_mqtt_coordinator.dart';
 import 'dashboard_odometer_coordinator.dart';
 import 'dashboard_studio_coordinator.dart';
-import 'package:flutter/services.dart';
-import '../models/hitl/hitl_detection_item.dart';
-import '../services/audio/studio_audio_feedback_service.dart';
-import '../services/hitl/hitl_coordinator.dart';
 import 'fall_alert_controller.dart';
 
 /// Business controller managing the background lifecycle, BLE connection,
@@ -58,20 +56,21 @@ class GatewayDashboardController extends ChangeNotifier {
   final FallSensitivitySettingsService _fallSensitivitySettingsService;
 
   late final DashboardBleCoordinator _bleCoordinator;
+  late final DashboardBleSyncCoordinator _bleSyncCoordinator;
   late final DashboardStudioCoordinator _studioCoordinator;
   late final DashboardMqttCoordinator _mqttCoordinator;
+  late final FallSmsStatusReporter _smsStatusReporter;
   GatewayCoordinator? _coordinator;
   StreamSubscription<StudioSessionModel>? _studioSavedSub;
   StreamSubscription<StudioCommandModel>? _remoteStudioCommandSub;
 
   bool _isUserSeated = false;
-  bool _isInitializingBleClient = false;
   final List<ActivityDetectionModel> _recentActivities = [];
   final StreamController<ActivityDetectionModel> _activityStreamController = StreamController<ActivityDetectionModel>.broadcast();
   DateTime? _lastInactivityToastTime;
   bool isRecordingDialogVisible = false;
   bool _isSensorCalibrated = false;
-  final List<LogEntry> _logs = [];
+  final DashboardLogStore _logStore = DashboardLogStore();
   bool _isDisposed = false;
   bool _isInitialized = false;
 
@@ -129,6 +128,7 @@ class GatewayDashboardController extends ChangeNotifier {
           },
           onDeviceReady: (device) => unawaited(onBleDeviceReady(device)),
           onDeviceDisconnected: () {
+            unawaited(_bleSyncCoordinator.cancelSubscriptions());
             setSensorCalibrated(false);
             _studioSavedSub?.cancel();
             if (_coordinator != null) {
@@ -174,6 +174,30 @@ class GatewayDashboardController extends ChangeNotifier {
           },
         );
     _hitlCoordinator.addListener(notifyListeners);
+    _smsStatusReporter = FallSmsStatusReporter(
+      authService: authService,
+      onLog: (tag, msg, {Color? color}) => addLog(tag, msg, color: color),
+    );
+    _bleSyncCoordinator = DashboardBleSyncCoordinator(
+      bleCoordinator: _bleCoordinator,
+      firmwareCoordinator: _firmwareCoordinator,
+      mqttCoordinator: _mqttCoordinator,
+      getOdometerCoordinator: () => _odometerCoordinator,
+      hitlCoordinator: _hitlCoordinator,
+      inactivitySettingsService: _inactivitySettingsService,
+      fallSensitivitySettingsService: _fallSensitivitySettingsService,
+      onLog: addLog,
+      onStateUpdated: () {
+        if (!_isDisposed) notifyListeners();
+      },
+      onSensorCalibratedChanged: setSensorCalibrated,
+      onActivityDetected: handleActivityDetection,
+      onSetupGatewayCoordinator: _setupCoordinator,
+      getGatewayCoordinator: () => _coordinator,
+      isRecordingDialogVisible: () => isRecordingDialogVisible,
+      getOnShowRecordingDialog: () => onShowRecordingDialog,
+      getOnShowSnackBar: () => onShowSnackBar,
+    );
     _fallAlertController = fallAlertController ??
         FallAlertController(
           deviceId: deviceId,
@@ -181,7 +205,9 @@ class GatewayDashboardController extends ChangeNotifier {
           onLog: (tag, msg, {bool isError = false}) {
             addLog(tag, msg, color: isError ? Colors.red : Colors.deepOrange);
           },
-          onSmsStatusReported: _reportSmsStatusToApi,
+          onSmsStatusReported: (notificationId, sent, errorMessage) async {
+            await _smsStatusReporter.reportStatus(notificationId, sent, errorMessage);
+          },
         );
     _fallAlertController.addListener(_onFallAlertUpdated);
   }
@@ -203,7 +229,7 @@ class GatewayDashboardController extends ChangeNotifier {
   StepDataModel? get latestStepData => _odometerCoordinator.latestStepData;
   List<ActivityDetectionModel> get recentActivities => List.unmodifiable(_recentActivities);
   Stream<ActivityDetectionModel> get activityStream => _activityStreamController.stream;
-  List<LogEntry> get logs => _logs;
+  List<LogEntry> get logs => _logStore.entries;
   DashboardStudioCoordinator get studioCoordinator => _studioCoordinator;
   String get lastStudioActivityKey => _studioCoordinator.lastStudioActivityKey;
   String get lastStudioCustomLabel => _studioCoordinator.lastStudioCustomLabel;
@@ -463,154 +489,11 @@ class GatewayDashboardController extends ChangeNotifier {
     addLog('GATEWAY', 'Routage bidirectionnel BLE <-> MQTT + Sync REST activé.', color: Colors.green);
   }
 
-  Future<void> onBleDeviceReady(BluetoothDevice device) async {
-    if (_isInitializingBleClient) return;
-    final currentClient = _bleCoordinator.bleClient;
-    if (currentClient != null && currentClient.device.remoteId == device.remoteId && currentClient.isReady) {
-      return;
-    }
-    _isInitializingBleClient = true;
+  Future<void> onBleDeviceReady(BluetoothDevice device) =>
+      _bleSyncCoordinator.onDeviceReady(device);
 
-    addLog('BLE', 'Appareil connecté : ${device.platformName} (MTU: ${_bleCoordinator.mtu} octets)');
-
-    try {
-      setSensorCalibrated(false);
-      final newClient = BleFootwearClient(
-        device: device,
-        onLog: (msg, {bool isError = false}) {
-          addLog('BLE', msg, color: isError ? Colors.red : Colors.blueGrey);
-        },
-      );
-      addLog('BLE', 'Découverte des services GATT en cours...');
-      await newClient.initializeServices();
-      _bleCoordinator.bleClient = newClient;
-      notifyListeners();
-
-      addLog(
-        'BLE',
-        'Souscription active : Activity (0002), Studio Control (0004), Burst (0005) | Haptique (0003) ${newClient.hasHaptic ? "prêt" : "non trouvé"}',
-      );
-
-      _firmwareCoordinator.syncConnectedDeviceFirmware(
-        device: device,
-        client: newClient,
-        addLog: addLog,
-        onShowSnackBar: onShowSnackBar,
-      );
-
-      newClient.activityStream.listen(handleActivityDetection);
-
-      newClient.studioStatusStream.listen((statusMsg) {
-        addLog('STUDIO', 'Signal d\'état : $statusMsg');
-        if (statusMsg.contains('CALIBRATION_OK')) {
-          setSensorCalibrated(true);
-        } else if (statusMsg.contains('CALIBRATION_ERROR')) {
-          setSensorCalibrated(false);
-        }
-        if ((statusMsg.startsWith('COUNTDOWN') || statusMsg.startsWith('RECORDING')) && !isRecordingDialogVisible) {
-          double dur = _coordinator?.currentStudioDurationSec ?? 5.0;
-          if (statusMsg.startsWith('RECORDING')) {
-            final parts = statusMsg.split(' ');
-            if (parts.length >= 2) {
-              dur = double.tryParse(parts[1]) ?? dur;
-            }
-          }
-          onShowRecordingDialog?.call(
-            label: _coordinator?.currentStudioLabel ?? (_coordinator?.isStudioRecordingActive == true ? 'Activité' : 'Studio'),
-            durationSec: dur,
-          );
-        }
-      });
-
-      newClient.burstResultStream.listen((result) {
-        addLog(
-          'BURST',
-          'Réassemblage : ${result.framesRecovered}/${result.totalAnnounced} trames | CRC32 validé : ${result.isCrcValid}',
-          color: result.isSuccess ? Colors.green : Colors.red,
-        );
-        if (_hitlCoordinator.isHitlActive) {
-          _hitlCoordinator.attachBurstReadings(result.readings);
-        }
-      });
-
-      newClient.stepDataStream.listen((stepData) {
-        _odometerCoordinator.handleOdometerReading(stepData);
-      });
-
-      newClient.activityBoutsStream.listen((event) {
-        _odometerCoordinator.handleActivityBouts(
-          sessionStartTime: event.sessionStartTime,
-          bouts: event.bouts,
-        );
-      });
-
-      // Request offline activity bouts for accurate hourly step ventilation
-      try {
-        unawaited(newClient.requestActivityBouts());
-      } catch (e) {
-        addLog('BLE', 'Erreur requête activity bouts : $e', color: Colors.orange);
-      }
-
-      try {
-        unawaited(_inactivitySettingsService.syncToBle(newClient));
-      } catch (e) {
-        addLog('BLE', 'Erreur sync paramètres inactivité : $e', color: Colors.orange);
-      }
-
-      try {
-        unawaited(_fallSensitivitySettingsService.syncToBle(newClient));
-      } catch (e) {
-        addLog('BLE', 'Erreur sync seuil confiance chute : $e', color: Colors.orange);
-      }
-
-      try {
-        _odometerCoordinator.flushSteps();
-      } catch (e) {
-        addLog('SYNC', 'Erreur synchronisation pas cloud : $e', color: Colors.orange);
-      }
-
-      try {
-        if (_mqttCoordinator.mqttService != null) {
-          _setupCoordinator();
-        }
-      } catch (e) {
-        addLog('GATEWAY', 'Erreur initialisation coordinateur MQTT : $e', color: Colors.orange);
-      }
-    } catch (e) {
-      addLog('BLE', 'Erreur initialisation client footwear : $e', color: Colors.red);
-      _bleCoordinator.bleClient = null;
-    } finally {
-      _isInitializingBleClient = false;
-    }
-  }
-
-  Future<void> sendTestHapticCommand() async {
-    final client = _bleCoordinator.bleClient;
-    final isConnected = client != null &&
-        (_bleCoordinator.status == BleConnectionStatus.ready ||
-            _bleCoordinator.status == BleConnectionStatus.connected) &&
-        client.hasHaptic;
-
-    if (!isConnected) {
-      addLog('HAPTIC', 'Chaussure non connectée : impossible d\'émettre la commande.', color: Colors.red);
-      return;
-    }
-
-    const command = HapticCommandModel(
-      commandId: 'manual-test-vib',
-      patternId: 0,
-      intensity: 200,
-      durationMs: 400,
-    );
-
-    try {
-      addLog('HAPTIC', 'Écriture sur 0003 (Intensité: ${command.intensity}, Durée: ${command.durationMs} ms)...');
-      await client.sendHapticCommand(command);
-      addLog('HAPTIC', 'Écriture sur 0003 validée avec succès (GATT write OK).', color: Colors.green);
-    } catch (e) {
-      addLog('HAPTIC', 'Échec écriture sur 0003 : $e', color: Colors.red);
-    }
-  }
+  Future<void> sendTestHapticCommand() =>
+      _bleSyncCoordinator.sendTestHapticCommand();
 
   Future<void> loadLastStudioActivity() => _studioCoordinator.loadLastStudioActivity();
 
@@ -651,18 +534,8 @@ class GatewayDashboardController extends ChangeNotifier {
   }
 
   Future<void> calibrateSensor() async {
-    final activeClient = _bleCoordinator.bleClientNotifier.value ?? _bleCoordinator.bleClient;
-    if (activeClient != null) {
-      addLog('CONFIG', 'Envoi ordre de calibration d\'assiette (CALIBRATE)...');
-      await activeClient.sendCalibrateZeroCommand();
-      final activeCalib = ActivityDetectionModel(
-        stateCode: 0xFD,
-        eventType: 'calibration',
-        confidencePercent: 100,
-        timestampEpochSec: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        isFall: false,
-        isHapticTriggered: false,
-      );
+    final activeCalib = await _bleSyncCoordinator.calibrateSensor();
+    if (activeCalib != null) {
       _recentActivities.insert(0, activeCalib);
       if (_recentActivities.length > 20) {
         _recentActivities.removeLast();
@@ -674,48 +547,13 @@ class GatewayDashboardController extends ChangeNotifier {
 
   void addLog(String tag, String message, {Color? color}) {
     if (_isDisposed) return;
-    _logs.add(LogEntry(
-      timestamp: DateTime.now(),
-      tag: tag,
-      message: message,
-      color: color ?? _colorForTag(tag),
-    ));
+    _logStore.add(tag, message, color: color);
     notifyListeners();
   }
 
   void clearLogs() {
-    _logs.clear();
+    _logStore.clear();
     notifyListeners();
-  }
-
-  Color _colorForTag(String tag) {
-    switch (tag) {
-      case 'UI':
-        return Colors.blueGrey;
-      case 'BLE':
-        return Colors.blue;
-      case 'MQTT':
-        return Colors.teal;
-      case 'CONFIG':
-        return Colors.cyan;
-      case 'ACTIVITY':
-        return Colors.orange;
-      case 'FALL_ALERT':
-        return Colors.deepOrange;
-      case 'BURST':
-      case 'CRC32':
-        return Colors.purple;
-      case 'HAPTIC':
-        return Colors.amber;
-      case 'STUDIO':
-        return Colors.indigo;
-      case 'GATEWAY':
-        return Colors.green;
-      case 'ERROR':
-        return Colors.red;
-      default:
-        return Colors.grey;
-    }
   }
 
   Future<void> flushImmediateSync() async {
@@ -726,50 +564,6 @@ class GatewayDashboardController extends ChangeNotifier {
     await _bleCoordinator.disconnect();
   }
 
-  Future<void> _reportSmsStatusToApi(
-    int notificationId,
-    bool sent,
-    String? errorMessage,
-  ) async {
-    try {
-      final token = await authService?.getValidAccessToken();
-      final baseUrl = authService?.backendBaseUrl ?? AppConfig.backendBaseUrl;
-      final uri = Uri.parse('$baseUrl/api/v1/fall-alerts/sms-status');
-      final headers = buildApiHeaders(
-        token,
-        method: 'POST',
-        path: '/api/v1/fall-alerts/sms-status',
-      );
-      final body = jsonEncode({
-        'notification_id': notificationId,
-        'sms_status': sent ? 'SENT' : 'FAILED',
-        'error_message': errorMessage,
-        'sent_at': DateTime.now().toUtc().millisecondsSinceEpoch,
-      });
-      final res = await http
-          .post(uri, headers: headers, body: body)
-          .timeout(const Duration(seconds: 10));
-      if (res.statusCode == 200) {
-        addLog(
-          'FALL_ALERT',
-          'Statut SMS notif #$notificationId synchronisé avec succès via API REST direct.',
-        );
-      } else {
-        addLog(
-          'FALL_ALERT',
-          'Réponse API ($baseUrl/api/v1/fall-alerts/sms-status) code ${res.statusCode} pour statut SMS notif #$notificationId',
-          color: Colors.orange,
-        );
-      }
-    } catch (e) {
-      addLog(
-        'FALL_ALERT',
-        'Erreur synchronisation API REST statut SMS : $e',
-        color: Colors.orange,
-      );
-    }
-  }
-
   @override
   void dispose() {
     _isDisposed = true;
@@ -778,6 +572,7 @@ class GatewayDashboardController extends ChangeNotifier {
       _fallAlertController.dispose();
     }
     _activityStreamController.close();
+    _bleSyncCoordinator.dispose();
     _bleCoordinator.dispose();
     _firmwareCoordinator.dispose();
     if (_isInitialized) {
