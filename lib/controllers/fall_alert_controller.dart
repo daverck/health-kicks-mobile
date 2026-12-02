@@ -5,10 +5,12 @@ import 'package:uuid/uuid.dart';
 
 import '../models/activity_detection_model.dart';
 import '../models/fall_alert_model.dart';
+import '../services/audio/fall_alert_audio_service.dart';
 import '../services/location/fall_location_provider.dart';
 import '../services/mqtt/mqtt_gateway_service.dart';
 import '../services/sms/fall_sms_sender.dart';
-import '../services/audio/fall_alert_audio_service.dart';
+import 'fall_alert_countdown_timer.dart';
+import 'fall_alert_location_tracker.dart';
 import 'fall_sms_relay_coordinator.dart';
 
 const _uuid = Uuid();
@@ -21,12 +23,15 @@ class FallAlertController extends ChangeNotifier {
   final String deviceId;
   final FallLocationProvider locationProvider;
   final FallSmsRelayCoordinator _smsRelayCoordinator;
+  final FallAlertCountdownTimer _countdownTimer;
+  final FallAlertLocationTracker _locationTracker;
   final int initialCountdownSeconds;
   final Future<bool> Function(FallAlertUplinkPayload payload)? onPublishUplink;
   final bool Function()? isMqttConnectedGetter;
   final Future<void> Function()? onCall112;
   final FallAlertLogCallback? onLog;
-  final Future<void> Function(int notificationId, bool sent, String? errorMessage)? onSmsStatusReported;
+  final Future<void> Function(int notificationId, bool sent, String? errorMessage)?
+      onSmsStatusReported;
   final FallAlertAudioService _audioService;
 
   MqttGatewayService? _mqttService;
@@ -42,11 +47,6 @@ class FallAlertController extends ChangeNotifier {
   String? _acknowledgedByName;
   FallAlertLocation? _lastLocation;
   bool _isConfirmSent = false;
-  Timer? _countdownTimer;
-  Timer? _locationRefreshDelayTimer;
-  Completer<void>? _locationRefreshDelayCompleter;
-  Future<void>? _locationRefreshFuture;
-  String? _locationRefreshEventId;
   bool _isDisposed = false;
 
   final List<FallAlertUplinkPayload> _pendingReplayedPayloads = [];
@@ -57,6 +57,8 @@ class FallAlertController extends ChangeNotifier {
     this.locationProvider = const DefaultFallLocationProvider(),
     FallSmsSender smsSender = const MethodChannelFallSmsSender(),
     FallSmsRelayCoordinator? smsRelayCoordinator,
+    FallAlertCountdownTimer? countdownTimer,
+    FallAlertLocationTracker? locationTracker,
     this.initialCountdownSeconds = 60,
     this.onPublishUplink,
     this.isMqttConnectedGetter,
@@ -71,6 +73,9 @@ class FallAlertController extends ChangeNotifier {
               onLog: onLog,
               onSmsStatusReported: onSmsStatusReported,
             ),
+        _countdownTimer = countdownTimer ?? FallAlertCountdownTimer(),
+        _locationTracker = locationTracker ??
+            FallAlertLocationTracker(locationProvider: locationProvider),
         _audioService = audioService ?? FallAlertAudioService(),
         _remainingSeconds = initialCountdownSeconds {
     if (mqttService != null) {
@@ -92,6 +97,7 @@ class FallAlertController extends ChangeNotifier {
   String? get acknowledgedByName => _acknowledgedByName;
   FallAlertLocation? get lastLocation => _lastLocation;
   bool get isConfirmSent => _isConfirmSent;
+  FallAlertAudioService get audioService => _audioService;
 
   List<FallAlertUplinkPayload> get pendingReplayedPayloads =>
       List.unmodifiable(_pendingReplayedPayloads);
@@ -162,8 +168,6 @@ class FallAlertController extends ChangeNotifier {
       onActivityDetected(detection, overrideDeviceId: overrideDeviceId);
 
   /// Manually injects a simulated fall event into the alerting pipeline.
-  /// This is used for demonstration purposes to trigger the emergency sequence
-  /// (countdown, siren, GPS, MQTT alert) without requiring actual sensor data.
   Future<void> simulateFall({
     String eventType = 'fall_forward',
     int stateCode = 0x10,
@@ -190,26 +194,7 @@ class FallAlertController extends ChangeNotifier {
 
     // 1. Automatic cancellation on fall_recovery (0x13) while an alert is active
     if (detection.isFallRecovery) {
-      if (isAlertActive && _activeEventId != null) {
-        final eventId = _activeEventId!;
-        _countdownTimer?.cancel();
-        _cancelLocationRefreshDelay();
-        _state = 'CANCELLED';
-        _isAlertScreenVisible = false;
-        _activeEventId = null;
-        _notifySafely();
-
-        onLog?.call(
-          'FALL_ALERT',
-          'Relevage détecté (0x13) : annulation automatique de l\'alerte ($eventId).',
-        );
-
-        final cancelPayload = FallAlertUplinkPayload.cancel(
-          eventId: eventId,
-          cancelReason: 'fall_recovery',
-        );
-        await _publishUplink(cancelPayload);
-      }
+      await _handleFallRecovery();
       return;
     }
 
@@ -222,28 +207,12 @@ class FallAlertController extends ChangeNotifier {
 
     // 3. Offline-buffered (NVS bit 2) or MQTT disconnected -> delivery="replayed", no emergency UI
     if (detection.isOfflineBuffered || !isMqttConnected) {
-      final replayedEventId = _uuid.v4();
-      final replayedPayload = FallAlertUplinkPayload.detected(
-        eventId: replayedEventId,
+      await _handleReplayedFall(
         deviceId: effectiveDeviceId,
         eventType: detection.eventType,
         confidence: confidence,
-        detectedAt: detectedAtMs,
-        delivery: 'replayed',
-        location: null,
+        detectedAtMs: detectedAtMs,
       );
-
-      onLog?.call(
-        'FALL_ALERT',
-        'Chute hors-ligne/différée enregistrée en mode replayed ($replayedEventId) sans alerte email.',
-      );
-
-      if (isMqttConnected) {
-        await _publishUplink(replayedPayload);
-      } else {
-        _pendingReplayedPayloads.add(replayedPayload);
-      }
-      _notifySafely();
       return;
     }
 
@@ -273,7 +242,7 @@ class FallAlertController extends ChangeNotifier {
       'Chute détectée en direct ($liveEventId) : ouverture de l\'écran d\'urgence (60 s).',
     );
 
-    final location = await _resolveCurrentLocation(timeout: const Duration(seconds: 3));
+    final location = await _locationTracker.resolveOnce(timeout: const Duration(seconds: 3));
     _lastLocation = location;
 
     final livePayload = FallAlertUplinkPayload.detected(
@@ -287,16 +256,73 @@ class FallAlertController extends ChangeNotifier {
     );
 
     if (location == null) {
-      _startLocationRefresh(liveEventId);
+      _locationTracker.startRetryLoop(
+        eventId: liveEventId,
+        isStillPending: () => !_isDisposed && _activeEventId == liveEventId && _state == 'PENDING',
+        onLocationResolved: (resolved) {
+          _lastLocation = resolved;
+          _notifySafely();
+        },
+      );
     }
     await _publishUplink(livePayload);
+  }
+
+  Future<void> _handleFallRecovery() async {
+    if (!isAlertActive || _activeEventId == null) return;
+    final eventId = _activeEventId!;
+    _stopPendingTimers();
+    _state = 'CANCELLED';
+    _isAlertScreenVisible = false;
+    _activeEventId = null;
+    _notifySafely();
+
+    onLog?.call(
+      'FALL_ALERT',
+      'Relevage détecté (0x13) : annulation automatique de l\'alerte ($eventId).',
+    );
+
+    final cancelPayload = FallAlertUplinkPayload.cancel(
+      eventId: eventId,
+      cancelReason: 'fall_recovery',
+    );
+    await _publishUplink(cancelPayload);
+  }
+
+  Future<void> _handleReplayedFall({
+    required String deviceId,
+    required String eventType,
+    required double confidence,
+    required int detectedAtMs,
+  }) async {
+    final replayedEventId = _uuid.v4();
+    final replayedPayload = FallAlertUplinkPayload.detected(
+      eventId: replayedEventId,
+      deviceId: deviceId,
+      eventType: eventType,
+      confidence: confidence,
+      detectedAt: detectedAtMs,
+      delivery: 'replayed',
+      location: null,
+    );
+
+    onLog?.call(
+      'FALL_ALERT',
+      'Chute hors-ligne/différée enregistrée en mode replayed ($replayedEventId) sans alerte email.',
+    );
+
+    if (isMqttConnected) {
+      await _publishUplink(replayedPayload);
+    } else {
+      _pendingReplayedPayloads.add(replayedPayload);
+    }
+    _notifySafely();
   }
 
   /// Triggered when the user taps "Je vais bien (Annuler l'alerte)".
   Future<void> cancelByUser() async {
     if (_isDisposed) return;
-    _countdownTimer?.cancel();
-    _cancelLocationRefreshDelay();
+    _stopPendingTimers();
     final eventId = _activeEventId;
     _state = 'CANCELLED';
     _isAlertScreenVisible = false;
@@ -322,8 +348,7 @@ class FallAlertController extends ChangeNotifier {
     final eventId = _activeEventId;
     if (eventId == null || _state != 'PENDING') return;
 
-    _countdownTimer?.cancel();
-    _cancelLocationRefreshDelay();
+    _stopPendingTimers();
     _isConfirmSent = true;
     _state = 'ESCALATING';
     _remainingSeconds = 0;
@@ -335,7 +360,7 @@ class FallAlertController extends ChangeNotifier {
     );
 
     final location = _lastLocation ??
-        await _resolveCurrentLocation(timeout: const Duration(seconds: 2)) ??
+        await _locationTracker.resolveOnce(timeout: const Duration(seconds: 2)) ??
         _lastLocation;
     _lastLocation = location;
 
@@ -344,60 +369,6 @@ class FallAlertController extends ChangeNotifier {
       location: location,
     );
     await _publishUplink(payload);
-  }
-
-  void _startLocationRefresh(String eventId) {
-    if (_locationRefreshEventId == eventId && _locationRefreshFuture != null) {
-      return;
-    }
-    _locationRefreshEventId = eventId;
-    _locationRefreshFuture = _refreshLocationUntilAvailable(eventId);
-    unawaited(_locationRefreshFuture);
-  }
-
-  Future<void> _refreshLocationUntilAvailable(String eventId) async {
-    while (!_isDisposed && _activeEventId == eventId && _state == 'PENDING') {
-      final location = await _resolveCurrentLocation(timeout: const Duration(seconds: 3));
-
-      if (_isDisposed || _activeEventId != eventId) return;
-      if (location != null) {
-        _lastLocation = location;
-        _notifySafely();
-        return;
-      }
-
-      await _waitForLocationRefreshRetry();
-    }
-  }
-
-  Future<FallAlertLocation?> _resolveCurrentLocation({
-    Duration timeout = const Duration(seconds: 3),
-  }) async {
-    return locationProvider.getCurrentLocation(timeout: timeout).timeout(
-          timeout,
-          onTimeout: () => null,
-        );
-  }
-
-  Future<void> _waitForLocationRefreshRetry() {
-    final completer = Completer<void>();
-    _locationRefreshDelayCompleter = completer;
-    _locationRefreshDelayTimer = Timer(const Duration(seconds: 2), () {
-      _locationRefreshDelayTimer = null;
-      _locationRefreshDelayCompleter = null;
-      if (!completer.isCompleted) completer.complete();
-    });
-    return completer.future;
-  }
-
-  void _cancelLocationRefreshDelay() {
-    _locationRefreshDelayTimer?.cancel();
-    _locationRefreshDelayTimer = null;
-    final completer = _locationRefreshDelayCompleter;
-    _locationRefreshDelayCompleter = null;
-    if (completer != null && !completer.isCompleted) {
-      completer.complete();
-    }
   }
 
   /// Handles downlink status messages from `healthkicks/v1/users/{user_id}/fall-alert/status`.
@@ -447,17 +418,17 @@ class FallAlertController extends ChangeNotifier {
               .inSeconds;
           if (diffSec > 0 && diffSec <= initialCountdownSeconds) {
             _remainingSeconds = diffSec;
+            _countdownTimer.syncRemaining(diffSec);
           }
         }
-        if (_countdownTimer == null || !_countdownTimer!.isActive) {
+        if (!_countdownTimer.isActive) {
           _startCountdownTimer();
         }
         _notifySafely();
         break;
 
       case 'ESCALATING':
-        _countdownTimer?.cancel();
-        _cancelLocationRefreshDelay();
+        _stopPendingTimers();
         _state = 'ESCALATING';
         _remainingSeconds = 0;
         if (status.currentContactRank != null) {
@@ -471,8 +442,7 @@ class FallAlertController extends ChangeNotifier {
         break;
 
       case 'ACKNOWLEDGED':
-        _countdownTimer?.cancel();
-        _cancelLocationRefreshDelay();
+        _stopPendingTimers();
         _state = 'ACKNOWLEDGED';
         _remainingSeconds = 0;
         if (status.acknowledgedBy != null &&
@@ -484,8 +454,7 @@ class FallAlertController extends ChangeNotifier {
         break;
 
       case 'EXHAUSTED':
-        _countdownTimer?.cancel();
-        _cancelLocationRefreshDelay();
+        _stopPendingTimers();
         _state = 'EXHAUSTED';
         _remainingSeconds = 0;
         if (status.contactsTotal != null) {
@@ -497,8 +466,7 @@ class FallAlertController extends ChangeNotifier {
 
       case 'CANCELLED':
       case 'SUPPRESSED':
-        _countdownTimer?.cancel();
-        _cancelLocationRefreshDelay();
+        _stopPendingTimers();
         _state = normalizedState;
         _isAlertScreenVisible = false;
         _activeEventId = null;
@@ -510,7 +478,7 @@ class FallAlertController extends ChangeNotifier {
   /// Dismisses the alert screen once the alert is acknowledged or finished.
   void dismissAlertScreen() {
     if (_isDisposed) return;
-    _countdownTimer?.cancel();
+    _countdownTimer.cancel();
     _isAlertScreenVisible = false;
     _activeEventId = null;
     _notifySafely();
@@ -529,25 +497,27 @@ class FallAlertController extends ChangeNotifier {
     } catch (_) {}
   }
 
+  void _stopPendingTimers() {
+    _countdownTimer.cancel();
+    _locationTracker.cancel();
+  }
+
   void _startCountdownTimer() {
-    _countdownTimer?.cancel();
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_isDisposed || _state != 'PENDING') {
-        timer.cancel();
-        return;
-      }
-      if (_remainingSeconds > 1) {
-        _remainingSeconds--;
+    _countdownTimer.start(
+      initialSeconds: _remainingSeconds,
+      shouldContinue: () => !_isDisposed && _state == 'PENDING',
+      onTick: (remaining) {
+        _remainingSeconds = remaining;
         _notifySafely();
-      } else {
+      },
+      onExpired: () {
         // Local safety net after 60s if backend downlink hasn't arrived yet
         _remainingSeconds = 0;
         _state = 'ESCALATING';
-        timer.cancel();
-        _cancelLocationRefreshDelay();
+        _locationTracker.cancel();
         _notifySafely();
-      }
-    });
+      },
+    );
   }
 
   Future<bool> _publishUplink(FallAlertUplinkPayload payload) async {
@@ -560,9 +530,6 @@ class FallAlertController extends ChangeNotifier {
     }
     return false;
   }
-
-
-  FallAlertAudioService get audioService => _audioService;
 
   void _updateAlarmAudioState() {
     if (_isDisposed) {
@@ -586,8 +553,8 @@ class FallAlertController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
-    _countdownTimer?.cancel();
-    _cancelLocationRefreshDelay();
+    _countdownTimer.dispose();
+    _locationTracker.dispose();
     _statusSub?.cancel();
     _audioService.dispose();
     super.dispose();
