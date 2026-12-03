@@ -1,12 +1,11 @@
 import 'dart:async';
-import 'dart:typed_data';
-import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+
+import '../../controllers/ota_update_controller.dart';
 import '../../core/config/app_config.dart';
 import '../../core/localization/app_localizations.dart';
-import '../../models/firmware_release_model.dart';
-import '../../services/api/api_headers.dart';
 import '../../services/auth/auth_service.dart';
 import '../../services/ble/ble_connection_manager.dart';
 import '../../services/ble/ble_ota_service.dart';
@@ -28,6 +27,7 @@ class FirmwareUpdateScreen extends StatefulWidget {
   final BleConnectionManager? bleManager;
   final String? targetDeviceId;
   final Future<void> Function()? onReconnect;
+  final OtaUpdateController? controller;
 
   static const String defaultFirmwareUrl = AppConfig.defaultFirmwareOtaUrl;
 
@@ -41,6 +41,7 @@ class FirmwareUpdateScreen extends StatefulWidget {
     this.bleManager,
     this.targetDeviceId,
     this.onReconnect,
+    this.controller,
   });
 
   @override
@@ -48,243 +49,55 @@ class FirmwareUpdateScreen extends StatefulWidget {
 }
 
 class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
-  late final BleOtaService _otaService;
-  late final FirmwareService _firmwareService;
+  late final OtaUpdateController _controller;
+  late final bool _ownsController;
   late final TextEditingController _urlController;
-
-  BleOtaProgress _progress = BleOtaProgress(status: BleOtaStatus.idle);
-  StreamSubscription<BleOtaProgress>? _otaSubscription;
-  StreamSubscription<BleConnectionStatus>? _bleStatusSub;
-
-  Uint8List? _selectedFirmwareBytes;
-  String? _selectedFileName;
-  String? _computedSha256;
-  bool? _isSha256Valid;
-
-  bool _isCheckingCloud = false;
-  String? _cloudCheckError;
-  FirmwareReleaseModel? _cloudRelease;
-  bool _isCloudReleaseNewer = false;
-  bool _isDownloading = false;
-
-  late String _installedFirmwareVersion;
-  DateTime? _installedFirmwareDate;
-  String _targetFirmwareVersion = 'v1.2.1-esp32s3';
-
-  bool _isReconnecting = false;
-  bool _reconnectSuccess = false;
-  String? _reconnectMessage;
+  String? _lastSyncedCloudUrl;
 
   @override
   void initState() {
     super.initState();
-    _otaService = widget.otaService ?? BleOtaService();
-    _firmwareService = widget.firmwareService ?? FirmwareService();
-    _installedFirmwareVersion = widget.currentFirmwareVersion;
-
-    final cachedDownload = _firmwareService.cachedFirmwareDownload;
-    if (cachedDownload != null) {
-      _selectedFirmwareBytes = cachedDownload.bytes;
-      _selectedFileName = cachedDownload.fileName;
-      _targetFirmwareVersion = cachedDownload.version;
-      _computedSha256 = cachedDownload.sha256;
-      _isSha256Valid = cachedDownload.isSha256Valid;
-    }
-
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ??
+        OtaUpdateController(
+          device: widget.device,
+          initialFirmwareVersion: widget.currentFirmwareVersion,
+          otaService: widget.otaService,
+          firmwareService: widget.firmwareService,
+          authService: widget.authService,
+          bleManager: widget.bleManager,
+          targetDeviceId: widget.targetDeviceId,
+          onReconnect: widget.onReconnect,
+        );
     _urlController = TextEditingController(
       text: FirmwareUpdateScreen.defaultFirmwareUrl,
     );
+    _controller.addListener(_syncCloudUrlToField);
 
-    _otaSubscription = _otaService.progressStream.listen((prog) {
-      if (mounted) {
-        setState(() {
-          _progress = prog;
-        });
-        if (prog.status == BleOtaStatus.success) {
-          _onOtaSuccess();
-        }
-      }
-    });
-
-    _loadInstalledDeviceInfoAndCheckCloud();
-  }
-
-  Future<void> _loadInstalledDeviceInfoAndCheckCloud() async {
-    try {
-      final savedVer = await _firmwareService.getLocalInstalledVersion();
-      final savedDate = await _firmwareService.getLocalInstalledDate();
-      if (mounted && savedVer != null) {
-        setState(() {
-          _installedFirmwareVersion = savedVer;
-          _installedFirmwareDate = savedDate;
-        });
-      }
-
-      if (widget.device != null) {
-        final info = await _firmwareService.readDeviceFirmwareInfo(widget.device!);
-        if (mounted && info.version != null && info.version!.isNotEmpty) {
-          setState(() {
-            _installedFirmwareVersion = info.version!;
-            if (info.buildDate != null) {
-              _installedFirmwareDate = info.buildDate;
-            }
-          });
-          unawaited(
-            _firmwareService.saveLocalInstalledFirmware(
-              installedDate: info.buildDate ?? _installedFirmwareDate ?? DateTime.now().toUtc(),
-              version: info.version!,
-            ),
-          );
-        }
-      }
-    } catch (_) {}
-
-    await _checkCloudRelease();
-  }
-
-  Future<void> _checkCloudRelease() async {
-    if (!mounted) return;
-    setState(() {
-      _isCheckingCloud = true;
-      _cloudCheckError = null;
-    });
-
-    try {
-      String? token;
-      if (widget.authService != null) {
-        try {
-          token = await widget.authService!.getValidAccessToken();
-        } catch (_) {}
-      }
-
-      final release = await _firmwareService.fetchLatestRelease(
-        backendUrl: widget.authService?.backendBaseUrl,
-        token: token,
-        fallbackS3Url: _urlController.text.trim().isNotEmpty
-            ? _urlController.text.trim()
-            : FirmwareUpdateScreen.defaultFirmwareUrl,
-      );
-
-      if (!mounted) return;
-      final isNewer = _firmwareService.isCloudReleaseNewer(
-        cloudReleaseDate: release.releaseDate,
-        installedDate: _installedFirmwareDate,
-        cloudVersion: release.version,
-        installedVersion: _installedFirmwareVersion,
-      );
-
-      setState(() {
-        _cloudRelease = release;
-        if (_selectedFirmwareBytes == null) {
-          _targetFirmwareVersion = release.version;
-        }
-        if (release.downloadUrl.isNotEmpty) {
-          _urlController.text = release.downloadUrl;
-        }
-        _isCloudReleaseNewer = isNewer;
-        _isCheckingCloud = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _cloudCheckError = e.toString();
-        _isCheckingCloud = false;
-      });
-    }
-  }
-
-  Future<void> _onOtaSuccess() async {
-    final now = DateTime.now().toUtc();
-    await _firmwareService.saveLocalInstalledFirmware(
-      installedDate: now,
-      version: _targetFirmwareVersion,
+    unawaited(
+      _controller.initialize(fallbackS3Url: _resolveFallbackS3Url()),
     );
-    _firmwareService.clearCachedFirmwareDownload();
-    if (mounted) {
-      setState(() {
-        _installedFirmwareVersion = _targetFirmwareVersion;
-        _installedFirmwareDate = now;
-        _selectedFirmwareBytes = null;
-        _selectedFileName = null;
-        _computedSha256 = null;
-        _isSha256Valid = null;
-      });
-    }
-
-    unawaited(_triggerAutoReconnectAfterReboot());
   }
 
-  Future<void> _triggerAutoReconnectAfterReboot() async {
-    if (widget.onReconnect == null && widget.bleManager == null) return;
+  String _resolveFallbackS3Url() {
+    final trimmed = _urlController.text.trim();
+    return trimmed.isNotEmpty ? trimmed : FirmwareUpdateScreen.defaultFirmwareUrl;
+  }
 
-    if (mounted) {
-      setState(() {
-        _isReconnecting = true;
-        _reconnectSuccess = false;
-        _reconnectMessage = 'Attente du redémarrage de la chaussure (3s)...';
-      });
-    }
-
-    await Future<void>.delayed(const Duration(seconds: 3));
-    if (!mounted) return;
-
-    setState(() {
-      _reconnectMessage = 'Recherche et reconnexion Bluetooth en cours...';
-    });
-
-    _bleStatusSub?.cancel();
-    if (widget.bleManager != null) {
-      _bleStatusSub = widget.bleManager!.statusStream.listen((status) async {
-        if (status == BleConnectionStatus.ready) {
-          final connectedDev = widget.bleManager!.connectedDevice;
-          if (connectedDev != null) {
-            try {
-              final info = await _firmwareService.readDeviceFirmwareInfo(connectedDev);
-              if (info.version != null && info.version!.isNotEmpty && mounted) {
-                setState(() {
-                  _installedFirmwareVersion = info.version!;
-                  if (info.buildDate != null) {
-                    _installedFirmwareDate = info.buildDate;
-                  }
-                });
-              }
-            } catch (_) {}
-          }
-          if (mounted) {
-            setState(() {
-              _isReconnecting = false;
-              _reconnectSuccess = true;
-              _reconnectMessage = 'Chaussure reconnectée avec succès ! (version $_installedFirmwareVersion)';
-            });
-          }
-          _bleStatusSub?.cancel();
-        }
-      });
-    }
-
-    try {
-      if (widget.onReconnect != null) {
-        await widget.onReconnect!();
-      } else if (widget.bleManager != null) {
-        await widget.bleManager!.startAutoConnect(
-          targetDeviceId: widget.targetDeviceId,
-          timeout: const Duration(seconds: 45),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isReconnecting = false;
-          _reconnectMessage = 'Reconnexion manuelle requise : $e';
-        });
-      }
+  void _syncCloudUrlToField() {
+    final cloudUrl = _controller.cloudRelease?.downloadUrl;
+    if (cloudUrl != null && cloudUrl.isNotEmpty && cloudUrl != _lastSyncedCloudUrl) {
+      _lastSyncedCloudUrl = cloudUrl;
+      _urlController.text = cloudUrl;
     }
   }
 
   @override
   void dispose() {
-    _otaSubscription?.cancel();
-    _bleStatusSub?.cancel();
+    _controller.removeListener(_syncCloudUrlToField);
+    if (_ownsController) {
+      _controller.dispose();
+    }
     _urlController.dispose();
     super.dispose();
   }
@@ -305,8 +118,8 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
           ),
           content: Text(
             l10n.firmwareUpToDateMessage(
-              _installedFirmwareVersion,
-              _cloudRelease?.version ?? '',
+              _controller.installedFirmwareVersion,
+              _controller.cloudRelease?.version ?? '',
             ),
             style: const TextStyle(fontSize: 13, height: 1.4),
           ),
@@ -329,81 +142,31 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
   Future<void> _downloadFromUrl(String url) async {
     if (url.trim().isEmpty) return;
 
-    if (!_isCloudReleaseNewer && _installedFirmwareDate != null) {
+    if (_controller.needsForceDownloadConfirmation) {
       final confirmed = await _showForceDownloadConfirmationDialog();
-      if (!confirmed) {
-        return;
-      }
+      if (!confirmed || !mounted) return;
     }
 
-    setState(() {
-      _isDownloading = true;
-      _computedSha256 = null;
-      _isSha256Valid = null;
-    });
+    final result = await _controller.downloadFromUrl(url);
+    if (!mounted) return;
 
-    try {
-      final response = await http.get(
-        Uri.parse(url.trim()),
-        headers: {'X-Correlation-ID': generateCorrelationId()},
-      );
-      if (response.statusCode == 200) {
-        if (!mounted) return;
-        final downloadedBytes = response.bodyBytes;
-
-        final actualHash = _firmwareService.computeSha256(downloadedBytes);
-        final expectedHash = _cloudRelease?.sha256.trim() ?? '';
-        final bool isValid;
-        if (expectedHash.isNotEmpty) {
-          isValid = actualHash == expectedHash.toLowerCase();
-        } else {
-          isValid = true;
-        }
-
-        final fileName = url.split('/').last.split('?').first;
-        final download = CachedFirmwareDownload(
-          bytes: downloadedBytes,
-          fileName: fileName.isNotEmpty ? fileName : 'firmware.bin',
-          version: _cloudRelease?.version ?? _targetFirmwareVersion,
-          sha256: actualHash,
-          isSha256Valid: isValid,
-        );
-        _firmwareService.cacheFirmwareDownload(download);
-        setState(() {
-          _selectedFirmwareBytes = download.bytes;
-          _selectedFileName = download.fileName;
-          _targetFirmwareVersion = download.version;
-          _computedSha256 = actualHash;
-          _isSha256Valid = isValid;
-          _isDownloading = false;
-        });
-
-        final l10n = appLocalizationsOf(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isValid
-                  ? l10n.firmwareDownloadSuccess(
-                      (downloadedBytes.length / 1024).toStringAsFixed(1),
-                    )
-                  : l10n.firmwareSha256Mismatch,
-            ),
-            backgroundColor: isValid ? Colors.green : Colors.red,
-            duration: const Duration(seconds: 4),
-          ),
-        );
-      } else {
-        throw Exception('Code HTTP ${response.statusCode}');
-      }
-    } catch (e) {
-      if (!mounted) return;
-      final l10n = appLocalizationsOf(context);
-      setState(() {
-        _isDownloading = false;
-      });
+    final l10n = appLocalizationsOf(context);
+    if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.firmwareDownloadFailed('$e')),
+          content: Text(
+            result.isSha256Valid
+                ? l10n.firmwareDownloadSuccess(result.sizeKb.toStringAsFixed(1))
+                : l10n.firmwareSha256Mismatch,
+          ),
+          backgroundColor: result.isSha256Valid ? Colors.green : Colors.red,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.firmwareDownloadFailed(result.errorMessage ?? '')),
           backgroundColor: Colors.red,
         ),
       );
@@ -412,55 +175,43 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
 
   Future<void> _startFlashing() async {
     final l10n = appLocalizationsOf(context);
-    if (widget.device == null) {
+    final validationError = _controller.validateReadyToFlash();
+    if (validationError != null) {
+      final (message, color) = switch (validationError) {
+        OtaFlashValidationError.noBleDevice => (l10n.firmwareNoBleDevice, Colors.red),
+        OtaFlashValidationError.noBinarySelected => (
+            l10n.firmwareSelectBinaryPrompt,
+            Colors.orange,
+          ),
+        OtaFlashValidationError.corruptedSha256 => (
+            l10n.firmwareCorruptedSha256,
+            Colors.red,
+          ),
+      };
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.firmwareNoBleDevice),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    if (_selectedFirmwareBytes == null || _selectedFirmwareBytes!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.firmwareSelectBinaryPrompt),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
-
-    if (_isSha256Valid == false) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.firmwareCorruptedSha256),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(message), backgroundColor: color),
       );
       return;
     }
 
     _showProgressModal();
-
-    await _otaService.startUpdate(
-      device: widget.device!,
-      firmwareBytes: _selectedFirmwareBytes!,
-    );
+    await _controller.startFlashing();
   }
 
   void _showProgressModal() {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => OtaProgressDialog(
-        progressStream: _otaService.progressStream,
-        initialProgress: _progress,
-        onAbort: () => _otaService.abort(),
-        isReconnecting: _isReconnecting,
-        reconnectSuccess: _reconnectSuccess,
-        reconnectMessage: _reconnectMessage,
+      builder: (ctx) => ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => OtaProgressDialog(
+          progressStream: _controller.otaProgressStream,
+          initialProgress: _controller.progress,
+          onAbort: _controller.abortFlashing,
+          isReconnecting: _controller.isReconnecting,
+          reconnectSuccess: _controller.reconnectSuccess,
+          reconnectMessage: _controller.reconnectMessage,
+        ),
       ),
     );
   }
@@ -468,75 +219,65 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = appLocalizationsOf(context);
-    final hasDevice = widget.device != null;
-    final isUpdating = _otaService.isUpdating;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.firmwareUpdateScreenTitle),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ReconnectionBanner(
-            isReconnecting: _isReconnecting,
-            reconnectSuccess: _reconnectSuccess,
-            reconnectMessage: _reconnectMessage,
-          ),
-          FirmwareDeviceInfoCard(
-            device: widget.device,
-            installedVersion: _installedFirmwareVersion,
-            installedDate: _installedFirmwareDate,
-          ),
-          const SizedBox(height: 16),
-          FirmwareCloudReleaseCard(
-            isCheckingCloud: _isCheckingCloud,
-            cloudCheckError: _cloudCheckError,
-            cloudRelease: _cloudRelease,
-            isCloudReleaseNewer: _isCloudReleaseNewer,
-            installedVersion: _installedFirmwareVersion,
-            onCheckCloud: _checkCloudRelease,
-          ),
-          const SizedBox(height: 16),
-          FirmwareBinaryPickerCard(
-            selectedFirmwareBytes: _selectedFirmwareBytes,
-            selectedFileName: _selectedFileName,
-            targetFirmwareVersion: _targetFirmwareVersion,
-            computedSha256: _computedSha256,
-            isSha256Valid: _isSha256Valid,
-            onClearFile: () {
-              _firmwareService.clearCachedFirmwareDownload();
-              setState(() {
-                _selectedFirmwareBytes = null;
-                _selectedFileName = null;
-                _computedSha256 = null;
-                _isSha256Valid = null;
-              });
-            },
-            urlController: _urlController,
-            isDownloading: _isDownloading,
-            isUpdating: isUpdating,
-            onDownloadFromUrl: _downloadFromUrl,
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      body: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ReconnectionBanner(
+              isReconnecting: _controller.isReconnecting,
+              reconnectSuccess: _controller.reconnectSuccess,
+              reconnectMessage: _controller.reconnectMessage,
             ),
-            icon: const Icon(Icons.cloud_upload_outlined),
-            label: Text(
-              l10n.firmwareLaunchOtaButton,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            FirmwareDeviceInfoCard(
+              device: _controller.device,
+              installedVersion: _controller.installedFirmwareVersion,
+              installedDate: _controller.installedFirmwareDate,
             ),
-            onPressed: (!hasDevice ||
-                    _selectedFirmwareBytes == null ||
-                    isUpdating ||
-                    _isSha256Valid == false)
-                ? null
-                : _startFlashing,
-          ),
-        ],
+            const SizedBox(height: 16),
+            FirmwareCloudReleaseCard(
+              isCheckingCloud: _controller.isCheckingCloud,
+              cloudCheckError: _controller.cloudCheckError,
+              cloudRelease: _controller.cloudRelease,
+              isCloudReleaseNewer: _controller.isCloudReleaseNewer,
+              installedVersion: _controller.installedFirmwareVersion,
+              onCheckCloud: () => _controller.checkCloudRelease(
+                fallbackS3Url: _resolveFallbackS3Url(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            FirmwareBinaryPickerCard(
+              selectedFirmwareBytes: _controller.selectedFirmwareBytes,
+              selectedFileName: _controller.selectedFileName,
+              targetFirmwareVersion: _controller.targetFirmwareVersion,
+              computedSha256: _controller.computedSha256,
+              isSha256Valid: _controller.isSha256Valid,
+              onClearFile: _controller.clearSelectedFirmware,
+              urlController: _urlController,
+              isDownloading: _controller.isDownloading,
+              isUpdating: _controller.isUpdating,
+              onDownloadFromUrl: _downloadFromUrl,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: Text(
+                l10n.firmwareLaunchOtaButton,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              onPressed: _controller.canStartFlashing ? _startFlashing : null,
+            ),
+          ],
+        ),
       ),
     );
   }
