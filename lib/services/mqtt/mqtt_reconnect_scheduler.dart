@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../../core/config/network_config.dart';
+
 typedef TimerFactory = Timer Function(Duration duration, void Function() callback);
 
 /// Manages capped exponential-backoff MQTT reconnection timers.
@@ -13,7 +15,7 @@ class MqttReconnectScheduler {
   bool _isDisposed = false;
 
   MqttReconnectScheduler({
-    this.maxDelaySeconds = 30,
+    this.maxDelaySeconds = NetworkConfig.mqttMaxReconnectDelaySeconds,
     TimerFactory? timerFactory,
   }) : _timerFactory = timerFactory ?? Timer.new;
 

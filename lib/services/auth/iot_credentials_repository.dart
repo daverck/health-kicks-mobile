@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import '../../core/config/network_config.dart';
 import '../api/api_headers.dart';
 import 'auth_service.dart';
 import 'iot_credentials_model.dart';
@@ -101,7 +102,7 @@ class IotCredentialsRepository {
             headers: headers,
             body: body,
           )
-          .timeout(const Duration(seconds: 12));
+          .timeout(NetworkConfig.apiSyncTimeout);
 
       // Handle expired token (HTTP 401)
       if (response.statusCode == 401) {
@@ -129,7 +130,7 @@ class IotCredentialsRepository {
                   headers: headers,
                   body: body,
                 )
-                .timeout(const Duration(seconds: 12));
+                .timeout(NetworkConfig.apiSyncTimeout);
           }
         }
 

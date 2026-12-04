@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import '../../core/config/network_config.dart';
 import '../../core/constants/ble_constants.dart';
 import '../../core/permissions/permission_service.dart';
 
@@ -64,9 +65,9 @@ class BleConnectionManager extends ChangeNotifier {
   BleLogCallback? _autoReconnectLog;
   int _connectionAttemptId = 0;
 
-  static const Duration _autoReconnectDelay = Duration(seconds: 2);
-  static const Duration _autoReconnectErrorDelay = Duration(seconds: 30);
-  static const Duration _autoReconnectMaxDuration = Duration(minutes: 2);
+  static const Duration _autoReconnectDelay = NetworkConfig.bleAutoReconnectDelay;
+  static const Duration _autoReconnectErrorDelay = NetworkConfig.bleAutoReconnectErrorDelay;
+  static const Duration _autoReconnectMaxDuration = NetworkConfig.bleAutoReconnectMaxDuration;
 
   int _negotiatedMtu = 23;
   int get negotiatedMtu => _negotiatedMtu;

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../../core/config/app_config.dart';
+import '../../core/config/network_config.dart';
 import '../auth/auth_service.dart';
 import '../auth/token_storage_service.dart';
 import '../api/api_headers.dart';
@@ -147,7 +148,7 @@ class StudioStartResponse {
 /// REST client service for managing and persisting Studio sessions
 /// with the HealthKicks FastAPI backend API.
 class StudioApiService {
-  static const Duration _httpTimeout = Duration(seconds: 12);
+  static const Duration _httpTimeout = NetworkConfig.apiSyncTimeout;
 
   final String _backendBaseUrl;
   final http.Client _httpClient;

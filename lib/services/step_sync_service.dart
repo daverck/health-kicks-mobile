@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
 import '../core/config/app_config.dart';
+import '../core/config/network_config.dart';
 import '../models/step_data_model.dart';
 import 'api/api_headers.dart';
 import 'api/auth_retry_executor.dart';
@@ -32,8 +33,8 @@ class StepSyncService {
   Timer? _periodicTimer;
   bool _isForeground = true;
   String? _activeDeviceId;
-  Duration _foregroundInterval = const Duration(minutes: 5);
-  Duration _backgroundInterval = const Duration(minutes: 30);
+  Duration _foregroundInterval = NetworkConfig.stepSyncForegroundInterval;
+  Duration _backgroundInterval = NetworkConfig.stepSyncBackgroundInterval;
 
   bool get isForeground => _isForeground;
   bool get isPeriodicRunning => _periodicTimer != null && _periodicTimer!.isActive;
@@ -129,7 +130,7 @@ class StepSyncService {
               uri,
               headers: buildHeaders(token),
             )
-            .timeout(const Duration(seconds: 12)),
+            .timeout(NetworkConfig.apiSyncTimeout),
       );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -233,7 +234,7 @@ class StepSyncService {
                   headers: buildHeaders(token),
                   body: jsonEncode(payload),
                 )
-                .timeout(const Duration(seconds: 12)),
+                .timeout(NetworkConfig.apiSyncTimeout),
           );
 
           if (response.statusCode >= 200 && response.statusCode < 300) {

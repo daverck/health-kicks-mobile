@@ -6,6 +6,7 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
 import '../../core/aws/sigv4_signer.dart';
+import '../../core/config/network_config.dart';
 import '../../models/activity_detection_model.dart';
 import '../../models/fall_alert_model.dart';
 import '../../models/haptic_command_model.dart';
@@ -199,7 +200,7 @@ class MqttGatewayService {
       ..setProtocolV311()
       ..useWebSocket = true
       ..secure = false
-      ..keepAlivePeriod = 30
+      ..keepAlivePeriod = NetworkConfig.mqttKeepAliveSeconds
       ..autoReconnect = false
       ..logging(on: false);
 

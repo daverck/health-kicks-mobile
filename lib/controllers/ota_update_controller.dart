@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/config/network_config.dart';
 import '../models/firmware_release_model.dart';
 import '../services/api/api_headers.dart';
 import '../services/auth/auth_service.dart';
@@ -396,7 +397,7 @@ class OtaUpdateController extends ChangeNotifier {
       } else if (bleManager != null) {
         await bleManager!.startAutoConnect(
           targetDeviceId: targetDeviceId,
-          timeout: const Duration(seconds: 45),
+          timeout: NetworkConfig.otaAutoReconnectTimeout,
         );
       }
     } catch (e) {

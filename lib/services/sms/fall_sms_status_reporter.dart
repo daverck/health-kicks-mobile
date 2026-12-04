@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/config/network_config.dart';
 import '../api/api_headers.dart';
 import '../auth/auth_service.dart';
 
@@ -24,7 +25,7 @@ class FallSmsStatusReporter {
     this.authService,
     this.httpClient,
     this.onLog,
-    this.timeout = const Duration(seconds: 10),
+    this.timeout = NetworkConfig.apiDefaultTimeout,
   });
 
   /// Sends the SMS delivery outcome for [notificationId] and returns `true` on HTTP 200.

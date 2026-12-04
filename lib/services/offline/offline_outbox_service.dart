@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../../core/config/network_config.dart';
+
 /// Single item pending in the persistent offline queue.
 ///
 /// Encapsulates the HTTP target, method, serialized payload, optional headers,
@@ -130,8 +132,8 @@ class OfflineOutboxService {
   OfflineOutboxService({
     this._inMemoryDbName,
     Database? database,
-    this.baseBackoff = const Duration(seconds: 2),
-    this.maxBackoff = const Duration(minutes: 5),
+    this.baseBackoff = NetworkConfig.outboxBaseBackoff,
+    this.maxBackoff = NetworkConfig.outboxMaxBackoff,
   })  : _db = database;
 
   Future<Database> get database async {

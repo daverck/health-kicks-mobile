@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../core/config/app_config.dart';
+import '../core/config/network_config.dart';
 import '../models/detection_event.dart';
 import 'api/api_headers.dart';
 import 'api/auth_retry_executor.dart';
@@ -72,7 +73,7 @@ class EventHistoryService {
               uri,
               headers: buildHeaders(currentToken),
             )
-            .timeout(const Duration(seconds: 10)),
+            .timeout(NetworkConfig.apiDefaultTimeout),
       );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {

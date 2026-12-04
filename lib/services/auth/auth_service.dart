@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
+import '../../core/config/network_config.dart';
 import '../api/api_headers.dart';
 import 'token_storage_service.dart';
 
@@ -85,7 +86,7 @@ class AuthService extends ChangeNotifier {
   String? _pendingCodeVerifier;
   String? get pendingCodeVerifier => _pendingCodeVerifier;
 
-  static const Duration _httpTimeout = Duration(seconds: 10);
+  static const Duration _httpTimeout = NetworkConfig.apiDefaultTimeout;
   static const String _pkceCharset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 
   /// Generates a 64-character URL-safe PKCE code_verifier, stores it in
