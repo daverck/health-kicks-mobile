@@ -842,4 +842,196 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firmwareLaunchOtaButton => 'Start OTA Update';
+
+  @override
+  String get settingsFirmwareStateConnected => ' (Connected)';
+
+  @override
+  String get settingsFirmwareStateCached => ' (Last cached version)';
+
+  @override
+  String get settingsFirmwareReadingVersion => 'Reading version...';
+
+  @override
+  String get settingsFirmwareUnavailable => 'Unavailable (connect the shoe)';
+
+  @override
+  String get settingsEventLogsSubtitle => 'View recent events';
+
+  @override
+  String get dashboardLogoutConfirmMessage =>
+      'Are you sure you want to log out of your HealthKicks session?';
+
+  @override
+  String get dashboardLogoutTooltip => 'Log out';
+
+  @override
+  String get firmwareBinaryCardTitle => 'Firmware Binary File (.bin)';
+
+  @override
+  String get firmwareBinaryCardDesc =>
+      'The downloaded file will be verified by cryptographic SHA-256 hash before flashing.';
+
+  @override
+  String firmwareBinaryFileMeta(String sizeKb, String version) {
+    return '$sizeKb KB · Target: $version';
+  }
+
+  @override
+  String firmwareSha256Verified(String hash) {
+    return 'SHA-256 verified: $hash...';
+  }
+
+  @override
+  String get firmwareSha256Invalid => 'SHA-256 invalid!';
+
+  @override
+  String get firmwareNoFileSelected => 'No file selected';
+
+  @override
+  String get firmwareDownloadFromCloudLabel =>
+      'Download from Cloud (AWS S3) or a URL';
+
+  @override
+  String get firmwareDownloadButton => 'Download';
+
+  @override
+  String get firmwareUnknownDate => 'Unknown';
+
+  @override
+  String get firmwareCloudReleaseTitle => 'Latest Cloud Release';
+
+  @override
+  String get firmwareCheckLatestTooltip => 'Check latest version';
+
+  @override
+  String get firmwareCheckingCloud =>
+      'Checking for the latest version on the server...';
+
+  @override
+  String firmwareCloudUnavailable(String error) {
+    return 'Cloud information unavailable: $error';
+  }
+
+  @override
+  String firmwareNewVersionAvailable(String version) {
+    return 'New version available ($version)!';
+  }
+
+  @override
+  String firmwareUpToDateBanner(String version) {
+    return 'Your firmware is up to date ($version).';
+  }
+
+  @override
+  String firmwareMetaCloudVersion(String version) {
+    return '• Cloud Version: $version';
+  }
+
+  @override
+  String firmwareMetaReleaseDate(String date) {
+    return '• Release Date: $date';
+  }
+
+  @override
+  String firmwareMetaBinarySize(String sizeKb) {
+    return '• Binary Size: $sizeKb KB';
+  }
+
+  @override
+  String firmwareMetaExpectedSha256(String hash) {
+    return '• Expected SHA-256 Hash: $hash...';
+  }
+
+  @override
+  String get calibrationShoeError =>
+      'Calibration error received from the shoe.';
+
+  @override
+  String calibrationCommandFailed(String error) {
+    return 'Failed to send command: $error';
+  }
+
+  @override
+  String get calibrationDialogTitle => 'Attitude Calibration';
+
+  @override
+  String get calibrationBleDisconnectedWarning =>
+      'Shoe not connected via BLE. Please establish a connection before starting calibration.';
+
+  @override
+  String get calibrationInstructions =>
+      '1. Place the shoe on a flat, horizontal surface (sole completely flat).\n\n2. Click \"Start\". The shoe must remain completely still for 4 seconds.\n\n3. A double vibration will confirm success and persistence in memory.';
+
+  @override
+  String get calibrationMeasuring =>
+      'Measuring attitude...\nDo not move the shoe.';
+
+  @override
+  String calibrationRemainingSeconds(String seconds) {
+    return '$seconds s remaining';
+  }
+
+  @override
+  String get calibrationSuccessMessage =>
+      'Calibration successful!\nGravity alignment is now saved.';
+
+  @override
+  String get calibrationFailedFallback => 'Calibration failed.';
+
+  @override
+  String get calibrationStartButton => 'Start';
+
+  @override
+  String get calibrationFinishButton => 'Finish';
+
+  @override
+  String get logExportCopiedSnack => 'Logs copied to clipboard!';
+
+  @override
+  String logExportEmailSubject(String deviceId, String date) {
+    return 'HealthKicks Event Logs - $deviceId - $date';
+  }
+
+  @override
+  String get logExportEmailFailedSnack =>
+      'Unable to open email app. Logs have been copied to clipboard.';
+
+  @override
+  String get logExportDialogTitle => 'Export Logs';
+
+  @override
+  String logExportEventCount(int count) {
+    return 'Send $count events by email.';
+  }
+
+  @override
+  String get logExportRecipientLabel => 'Recipient (optional)';
+
+  @override
+  String get logExportRecipientHint => 'e.g. support@healthkicks.fr';
+
+  @override
+  String get logExportCopyButton => 'Copy';
+
+  @override
+  String get logExportSendButton => 'Send';
+
+  @override
+  String get studioCaptureSuccessMessage => 'Capture completed successfully';
+
+  @override
+  String get studioDialogTitle => 'Studio Recording';
+
+  @override
+  String get studioRecentlyUsed => 'Recently used';
+
+  @override
+  String get studioCustomLabelField => 'Custom label';
+
+  @override
+  String get studioCustomLabelHint => 'e.g. jump_rope, squat...';
+
+  @override
+  String get studioDurationFixed => 'Duration: 5 seconds';
 }

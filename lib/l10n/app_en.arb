@@ -437,5 +437,154 @@
   "firmwareNoBleDevice": "No shoe connected via BLE.",
   "firmwareSelectBinaryPrompt": "Please select or load a binary file.",
   "firmwareCorruptedSha256": "Cannot flash a binary with a corrupted SHA-256 digest.",
-  "firmwareLaunchOtaButton": "Start OTA Update"
+  "firmwareLaunchOtaButton": "Start OTA Update",
+  "settingsFirmwareStateConnected": " (Connected)",
+  "settingsFirmwareStateCached": " (Last cached version)",
+  "settingsFirmwareReadingVersion": "Reading version...",
+  "settingsFirmwareUnavailable": "Unavailable (connect the shoe)",
+  "settingsEventLogsSubtitle": "View recent events",
+  "dashboardLogoutConfirmMessage": "Are you sure you want to log out of your HealthKicks session?",
+  "dashboardLogoutTooltip": "Log out",
+  "firmwareBinaryCardTitle": "Firmware Binary File (.bin)",
+  "firmwareBinaryCardDesc": "The downloaded file will be verified by cryptographic SHA-256 hash before flashing.",
+  "firmwareBinaryFileMeta": "{sizeKb} KB · Target: {version}",
+  "@firmwareBinaryFileMeta": {
+    "placeholders": {
+      "sizeKb": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareSha256Verified": "SHA-256 verified: {hash}...",
+  "@firmwareSha256Verified": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareSha256Invalid": "SHA-256 invalid!",
+  "firmwareNoFileSelected": "No file selected",
+  "firmwareDownloadFromCloudLabel": "Download from Cloud (AWS S3) or a URL",
+  "firmwareDownloadButton": "Download",
+  "firmwareUnknownDate": "Unknown",
+  "firmwareCloudReleaseTitle": "Latest Cloud Release",
+  "firmwareCheckLatestTooltip": "Check latest version",
+  "firmwareCheckingCloud": "Checking for the latest version on the server...",
+  "firmwareCloudUnavailable": "Cloud information unavailable: {error}",
+  "@firmwareCloudUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareNewVersionAvailable": "New version available ({version})!",
+  "@firmwareNewVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareUpToDateBanner": "Your firmware is up to date ({version}).",
+  "@firmwareUpToDateBanner": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareMetaCloudVersion": "• Cloud Version: {version}",
+  "@firmwareMetaCloudVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareMetaReleaseDate": "• Release Date: {date}",
+  "@firmwareMetaReleaseDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareMetaBinarySize": "• Binary Size: {sizeKb} KB",
+  "@firmwareMetaBinarySize": {
+    "placeholders": {
+      "sizeKb": {
+        "type": "String"
+      }
+    }
+  },
+  "firmwareMetaExpectedSha256": "• Expected SHA-256 Hash: {hash}...",
+  "@firmwareMetaExpectedSha256": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationShoeError": "Calibration error received from the shoe.",
+  "calibrationCommandFailed": "Failed to send command: {error}",
+  "@calibrationCommandFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationDialogTitle": "Attitude Calibration",
+  "calibrationBleDisconnectedWarning": "Shoe not connected via BLE. Please establish a connection before starting calibration.",
+  "calibrationInstructions": "1. Place the shoe on a flat, horizontal surface (sole completely flat).\n\n2. Click \"Start\". The shoe must remain completely still for 4 seconds.\n\n3. A double vibration will confirm success and persistence in memory.",
+  "calibrationMeasuring": "Measuring attitude...\nDo not move the shoe.",
+  "calibrationRemainingSeconds": "{seconds} s remaining",
+  "@calibrationRemainingSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationSuccessMessage": "Calibration successful!\nGravity alignment is now saved.",
+  "calibrationFailedFallback": "Calibration failed.",
+  "calibrationStartButton": "Start",
+  "calibrationFinishButton": "Finish",
+  "logExportCopiedSnack": "Logs copied to clipboard!",
+  "logExportEmailSubject": "HealthKicks Event Logs - {deviceId} - {date}",
+  "@logExportEmailSubject": {
+    "placeholders": {
+      "deviceId": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logExportEmailFailedSnack": "Unable to open email app. Logs have been copied to clipboard.",
+  "logExportDialogTitle": "Export Logs",
+  "logExportEventCount": "Send {count} events by email.",
+  "@logExportEventCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logExportRecipientLabel": "Recipient (optional)",
+  "logExportRecipientHint": "e.g. support@healthkicks.fr",
+  "logExportCopyButton": "Copy",
+  "logExportSendButton": "Send",
+  "studioCaptureSuccessMessage": "Capture completed successfully",
+  "studioDialogTitle": "Studio Recording",
+  "studioRecentlyUsed": "Recently used",
+  "studioCustomLabelField": "Custom label",
+  "studioCustomLabelHint": "e.g. jump_rope, squat...",
+  "studioDurationFixed": "Duration: 5 seconds"
 }

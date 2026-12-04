@@ -194,13 +194,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return '$d/$m/$y $h:$min';
   }
 
-  String _getFirmwareSubtitle(bool isConnected) {
+  String _getFirmwareSubtitle(bool isConnected, AppLocalizations l10n) {
     if (_installedFirmwareVersion != null && _installedFirmwareVersion!.isNotEmpty) {
       final dateSuffix = _installedFirmwareDate != null ? ' (${_formatFirmwareDate(_installedFirmwareDate)})' : '';
-      final stateSuffix = isConnected ? ' (Connecté)' : ' (Dernière version mémorisée)';
+      final stateSuffix = isConnected
+          ? l10n.settingsFirmwareStateConnected
+          : l10n.settingsFirmwareStateCached;
       return '$_installedFirmwareVersion$dateSuffix$stateSuffix';
     }
-    return isConnected ? 'Lecture de la version en cours...' : 'Non disponible (connectez la chaussure)';
+    return isConnected
+        ? l10n.settingsFirmwareReadingVersion
+        : l10n.settingsFirmwareUnavailable;
   }
 
   void _openFirmwareUpdateScreen() {
@@ -430,14 +434,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (widget.onOpenEventLogs != null)
                 ListTile(
                   leading: const Icon(Icons.article_outlined),
-                  title: const Text('Journal d\'événements'),
-                  subtitle: const Text('Consulter les événements récents'),
+                  title: Text(l10n.eventLogsTitle),
+                  subtitle: Text(l10n.settingsEventLogsSubtitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: widget.onOpenEventLogs,
                 ),
               SettingsSystemInfoSection(
                 isBleReady: isBleReady,
-                firmwareSubtitle: _getFirmwareSubtitle(isBleReady),
+                firmwareSubtitle: _getFirmwareSubtitle(isBleReady, l10n),
                 onOpenFirmwareUpdateScreen: _openFirmwareUpdateScreen,
               ),
             ],

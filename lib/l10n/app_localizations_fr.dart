@@ -855,4 +855,198 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get firmwareLaunchOtaButton => 'Lancer la Mise à Jour OTA';
+
+  @override
+  String get settingsFirmwareStateConnected => ' (Connecté)';
+
+  @override
+  String get settingsFirmwareStateCached => ' (Dernière version mémorisée)';
+
+  @override
+  String get settingsFirmwareReadingVersion =>
+      'Lecture de la version en cours...';
+
+  @override
+  String get settingsFirmwareUnavailable =>
+      'Non disponible (connectez la chaussure)';
+
+  @override
+  String get settingsEventLogsSubtitle => 'Consulter les événements récents';
+
+  @override
+  String get dashboardLogoutConfirmMessage =>
+      'Voulez-vous vraiment vous déconnecter de votre session HealthKicks ?';
+
+  @override
+  String get dashboardLogoutTooltip => 'Se déconnecter';
+
+  @override
+  String get firmwareBinaryCardTitle => 'Fichier Binaire Firmware (.bin)';
+
+  @override
+  String get firmwareBinaryCardDesc =>
+      'Le fichier téléchargé sera vérifié par empreinte cryptographique SHA-256 avant le flashage.';
+
+  @override
+  String firmwareBinaryFileMeta(String sizeKb, String version) {
+    return '$sizeKb Ko · Cible: $version';
+  }
+
+  @override
+  String firmwareSha256Verified(String hash) {
+    return 'SHA-256 certifié : $hash...';
+  }
+
+  @override
+  String get firmwareSha256Invalid => 'SHA-256 non conforme !';
+
+  @override
+  String get firmwareNoFileSelected => 'Aucun fichier sélectionné';
+
+  @override
+  String get firmwareDownloadFromCloudLabel =>
+      'Télécharger depuis le Cloud (AWS S3) ou une URL';
+
+  @override
+  String get firmwareDownloadButton => 'Télécharger';
+
+  @override
+  String get firmwareUnknownDate => 'Inconnue';
+
+  @override
+  String get firmwareCloudReleaseTitle => 'Dernière Release Cloud';
+
+  @override
+  String get firmwareCheckLatestTooltip => 'Vérifier la dernière version';
+
+  @override
+  String get firmwareCheckingCloud =>
+      'Recherche de la dernière version sur le serveur...';
+
+  @override
+  String firmwareCloudUnavailable(String error) {
+    return 'Information Cloud indisponible : $error';
+  }
+
+  @override
+  String firmwareNewVersionAvailable(String version) {
+    return 'Nouvelle version disponible ($version) !';
+  }
+
+  @override
+  String firmwareUpToDateBanner(String version) {
+    return 'Votre firmware est à jour ($version).';
+  }
+
+  @override
+  String firmwareMetaCloudVersion(String version) {
+    return '• Version Cloud : $version';
+  }
+
+  @override
+  String firmwareMetaReleaseDate(String date) {
+    return '• Date de publication : $date';
+  }
+
+  @override
+  String firmwareMetaBinarySize(String sizeKb) {
+    return '• Taille du binaire : $sizeKb Ko';
+  }
+
+  @override
+  String firmwareMetaExpectedSha256(String hash) {
+    return '• Empreinte SHA-256 attendue : $hash...';
+  }
+
+  @override
+  String get calibrationShoeError =>
+      'Erreur de calibration reçue de la chaussure.';
+
+  @override
+  String calibrationCommandFailed(String error) {
+    return 'Échec de l\'envoi de la commande : $error';
+  }
+
+  @override
+  String get calibrationDialogTitle => 'Calibration de l\'Assiette';
+
+  @override
+  String get calibrationBleDisconnectedWarning =>
+      'Chaussure non connectée en BLE. Veuillez établir la connexion avant de lancer la calibration.';
+
+  @override
+  String get calibrationInstructions =>
+      '1. Posez la chaussure sur une surface plane et horizontale (semelle bien à plat).\n\n2. Cliquez sur \"Démarrer\". La chaussure doit rester parfaitement immobile pendant 4 secondes.\n\n3. Une double vibration confirmera la réussite et la persistance en mémoire.';
+
+  @override
+  String get calibrationMeasuring =>
+      'Mesure de l\'assiette en cours...\nNe bougez pas la chaussure.';
+
+  @override
+  String calibrationRemainingSeconds(String seconds) {
+    return '$seconds s restantes';
+  }
+
+  @override
+  String get calibrationSuccessMessage =>
+      'Calibration réussie !\nL\'alignement de gravité est désormais sauvegardé.';
+
+  @override
+  String get calibrationFailedFallback => 'Échec de la calibration.';
+
+  @override
+  String get calibrationStartButton => 'Démarrer';
+
+  @override
+  String get calibrationFinishButton => 'Terminer';
+
+  @override
+  String get logExportCopiedSnack => 'Logs copiés dans le presse-papier !';
+
+  @override
+  String logExportEmailSubject(String deviceId, String date) {
+    return 'Journal d\'événements HealthKicks - $deviceId - $date';
+  }
+
+  @override
+  String get logExportEmailFailedSnack =>
+      'Impossible d\'ouvrir l\'application email. Les logs ont été copiés dans le presse-papier.';
+
+  @override
+  String get logExportDialogTitle => 'Export du Journal';
+
+  @override
+  String logExportEventCount(int count) {
+    return 'Envoyer les $count événements par email.';
+  }
+
+  @override
+  String get logExportRecipientLabel => 'Destinataire (optionnel)';
+
+  @override
+  String get logExportRecipientHint => 'ex: support@healthkicks.fr';
+
+  @override
+  String get logExportCopyButton => 'Copier';
+
+  @override
+  String get logExportSendButton => 'Envoyer';
+
+  @override
+  String get studioCaptureSuccessMessage => 'Capture réalisée avec succès';
+
+  @override
+  String get studioDialogTitle => 'Enregistrement Studio';
+
+  @override
+  String get studioRecentlyUsed => 'Récemment utilisés';
+
+  @override
+  String get studioCustomLabelField => 'Libellé personnalisé';
+
+  @override
+  String get studioCustomLabelHint => 'Ex: saut_a_la_corde, squat...';
+
+  @override
+  String get studioDurationFixed => 'Durée : 5 secondes';
 }

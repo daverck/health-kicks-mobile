@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Card allowing custom firmware binary selection, download via URL, and cryptographic SHA-256 fingerprint display.
 class FirmwareBinaryPickerCard extends StatelessWidget {
@@ -31,6 +32,7 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return Card(
       elevation: 1,
@@ -41,14 +43,14 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Fichier Binaire Firmware (.bin)',
+              l10n.firmwareBinaryCardTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Le fichier téléchargé sera vérifié par empreinte cryptographique SHA-256 avant le flashage.',
+              l10n.firmwareBinaryCardDesc,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -83,7 +85,10 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${(selectedFirmwareBytes!.length / 1024).toStringAsFixed(1)} Ko · Cible: $targetFirmwareVersion',
+                                l10n.firmwareBinaryFileMeta(
+                                  (selectedFirmwareBytes!.length / 1024).toStringAsFixed(1),
+                                  targetFirmwareVersion,
+                                ),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -118,8 +123,8 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 isSha256Valid == true
-                                    ? 'SHA-256 certifié : ${computedSha256!.substring(0, 16)}...'
-                                    : 'SHA-256 non conforme !',
+                                    ? l10n.firmwareSha256Verified(computedSha256!.substring(0, 16))
+                                    : l10n.firmwareSha256Invalid,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -144,7 +149,7 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    'Aucun fichier sélectionné',
+                    l10n.firmwareNoFileSelected,
                     style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -156,7 +161,7 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
 
             // Download from Cloud S3 URL
             Text(
-              'Télécharger depuis le Cloud (AWS S3) ou une URL',
+              l10n.firmwareDownloadFromCloudLabel,
               style: theme.textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.primary,
@@ -192,7 +197,7 @@ class FirmwareBinaryPickerCard extends StatelessWidget {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Télécharger'),
+                      : Text(l10n.firmwareDownloadButton),
                 ),
               ],
             ),

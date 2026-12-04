@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../services/audio/studio_audio_feedback_service.dart';
 
 enum CalibrationStep { idle, calibrating, success, error }
@@ -49,7 +50,7 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
         if (status.contains('CALIBRATION_OK')) {
           _onCalibrationSuccess();
         } else if (status.contains('CALIBRATION_ERROR')) {
-          _onCalibrationError('Erreur de calibration reçue de la chaussure.');
+          _onCalibrationError(appLocalizationsOf(context).calibrationShoeError);
         }
       });
     }
@@ -88,6 +89,7 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
   }
 
   Future<void> _startCalibration() async {
+    final l10n = appLocalizationsOf(context);
     setState(() {
       _step = CalibrationStep.calibrating;
       _remainingSeconds = 4.0;
@@ -100,7 +102,7 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
         await widget.onCalibrate!();
       }
     } catch (e) {
-      _onCalibrationError('Échec de l\'envoi de la commande : $e');
+      _onCalibrationError(l10n.calibrationCommandFailed(e.toString()));
       return;
     }
 
@@ -126,13 +128,14 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return AlertDialog(
       title: Row(
         children: [
           Icon(Icons.screen_rotation_outlined, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
-          const Expanded(child: Text('Calibration de l\'Assiette', style: TextStyle(fontSize: 18))),
+          Expanded(child: Text(l10n.calibrationDialogTitle, style: const TextStyle(fontSize: 18))),
         ],
       ),
       content: SingleChildScrollView(
@@ -152,10 +155,10 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
                   children: [
                     Icon(Icons.bluetooth_disabled, color: Colors.amber.shade800),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Chaussure non connectée en BLE. Veuillez établir la connexion avant de lancer la calibration.',
-                        style: TextStyle(fontSize: 13),
+                        l10n.calibrationBleDisconnectedWarning,
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
@@ -165,17 +168,15 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
             ],
 
             if (_step == CalibrationStep.idle) ...[
-              const Text(
-                '1. Posez la chaussure sur une surface plane et horizontale (semelle bien à plat).\n\n'
-                '2. Cliquez sur "Démarrer". La chaussure doit rester parfaitement immobile pendant 4 secondes.\n\n'
-                '3. Une double vibration confirmera la réussite et la persistance en mémoire.',
-                style: TextStyle(fontSize: 13, height: 1.4),
+              Text(
+                l10n.calibrationInstructions,
+                style: const TextStyle(fontSize: 13, height: 1.4),
               ),
             ] else if (_step == CalibrationStep.calibrating) ...[
-              const Text(
-                'Mesure de l\'assiette en cours...\nNe bougez pas la chaussure.',
+              Text(
+                l10n.calibrationMeasuring,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
               LinearProgressIndicator(
@@ -187,7 +188,7 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
               ),
               const SizedBox(height: 12),
               Text(
-                '${_remainingSeconds.toStringAsFixed(1)} s restantes',
+                l10n.calibrationRemainingSeconds(_remainingSeconds.toStringAsFixed(1)),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -203,14 +204,14 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
                   borderRadius: BorderRadius.circular(8.0),
                   border: Border.all(color: Colors.green.shade600),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.check_circle, color: Colors.green, size: 28),
-                    SizedBox(width: 12),
+                    const Icon(Icons.check_circle, color: Colors.green, size: 28),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Calibration réussie !\nL\'alignement de gravité est désormais sauvegardé.',
-                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        l10n.calibrationSuccessMessage,
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),
                   ],
@@ -230,7 +231,7 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        _errorMessage.isNotEmpty ? _errorMessage : 'Échec de la calibration.',
+                        _errorMessage.isNotEmpty ? _errorMessage : l10n.calibrationFailedFallback,
                         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),
@@ -245,11 +246,11 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
         if (_step == CalibrationStep.idle) ...[
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton.icon(
             icon: const Icon(Icons.play_arrow, size: 18),
-            label: const Text('Démarrer'),
+            label: Text(l10n.calibrationStartButton),
             onPressed: widget.isConnected ? _startCalibration : null,
           ),
         ] else if (_step == CalibrationStep.calibrating) ...[
@@ -259,21 +260,21 @@ class _ImuCalibrationDialogState extends State<ImuCalibrationDialog> {
               _audioService.stopContinuousTone();
               Navigator.of(context).pop();
             },
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
         ] else if (_step == CalibrationStep.success) ...[
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Terminer'),
+            child: Text(l10n.calibrationFinishButton),
           ),
         ] else if (_step == CalibrationStep.error) ...[
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Fermer'),
+            child: Text(l10n.close),
           ),
           FilledButton(
             onPressed: widget.isConnected ? _startCalibration : null,
-            child: const Text('Réessayer'),
+            child: Text(l10n.retry),
           ),
         ],
       ],

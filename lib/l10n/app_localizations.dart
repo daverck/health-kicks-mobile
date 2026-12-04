@@ -1619,6 +1619,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start OTA Update'**
   String get firmwareLaunchOtaButton;
+
+  /// No description provided for @settingsFirmwareStateConnected.
+  ///
+  /// In en, this message translates to:
+  /// **' (Connected)'**
+  String get settingsFirmwareStateConnected;
+
+  /// No description provided for @settingsFirmwareStateCached.
+  ///
+  /// In en, this message translates to:
+  /// **' (Last cached version)'**
+  String get settingsFirmwareStateCached;
+
+  /// No description provided for @settingsFirmwareReadingVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading version...'**
+  String get settingsFirmwareReadingVersion;
+
+  /// No description provided for @settingsFirmwareUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable (connect the shoe)'**
+  String get settingsFirmwareUnavailable;
+
+  /// No description provided for @settingsEventLogsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View recent events'**
+  String get settingsEventLogsSubtitle;
+
+  /// No description provided for @dashboardLogoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out of your HealthKicks session?'**
+  String get dashboardLogoutConfirmMessage;
+
+  /// No description provided for @dashboardLogoutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get dashboardLogoutTooltip;
+
+  /// No description provided for @firmwareBinaryCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware Binary File (.bin)'**
+  String get firmwareBinaryCardTitle;
+
+  /// No description provided for @firmwareBinaryCardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file will be verified by cryptographic SHA-256 hash before flashing.'**
+  String get firmwareBinaryCardDesc;
+
+  /// No description provided for @firmwareBinaryFileMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{sizeKb} KB · Target: {version}'**
+  String firmwareBinaryFileMeta(String sizeKb, String version);
+
+  /// No description provided for @firmwareSha256Verified.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 verified: {hash}...'**
+  String firmwareSha256Verified(String hash);
+
+  /// No description provided for @firmwareSha256Invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 invalid!'**
+  String get firmwareSha256Invalid;
+
+  /// No description provided for @firmwareNoFileSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No file selected'**
+  String get firmwareNoFileSelected;
+
+  /// No description provided for @firmwareDownloadFromCloudLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Cloud (AWS S3) or a URL'**
+  String get firmwareDownloadFromCloudLabel;
+
+  /// No description provided for @firmwareDownloadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get firmwareDownloadButton;
+
+  /// No description provided for @firmwareUnknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get firmwareUnknownDate;
+
+  /// No description provided for @firmwareCloudReleaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Cloud Release'**
+  String get firmwareCloudReleaseTitle;
+
+  /// No description provided for @firmwareCheckLatestTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Check latest version'**
+  String get firmwareCheckLatestTooltip;
+
+  /// No description provided for @firmwareCheckingCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for the latest version on the server...'**
+  String get firmwareCheckingCloud;
+
+  /// No description provided for @firmwareCloudUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud information unavailable: {error}'**
+  String firmwareCloudUnavailable(String error);
+
+  /// No description provided for @firmwareNewVersionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version available ({version})!'**
+  String firmwareNewVersionAvailable(String version);
+
+  /// No description provided for @firmwareUpToDateBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your firmware is up to date ({version}).'**
+  String firmwareUpToDateBanner(String version);
+
+  /// No description provided for @firmwareMetaCloudVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'• Cloud Version: {version}'**
+  String firmwareMetaCloudVersion(String version);
+
+  /// No description provided for @firmwareMetaReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'• Release Date: {date}'**
+  String firmwareMetaReleaseDate(String date);
+
+  /// No description provided for @firmwareMetaBinarySize.
+  ///
+  /// In en, this message translates to:
+  /// **'• Binary Size: {sizeKb} KB'**
+  String firmwareMetaBinarySize(String sizeKb);
+
+  /// No description provided for @firmwareMetaExpectedSha256.
+  ///
+  /// In en, this message translates to:
+  /// **'• Expected SHA-256 Hash: {hash}...'**
+  String firmwareMetaExpectedSha256(String hash);
+
+  /// No description provided for @calibrationShoeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration error received from the shoe.'**
+  String get calibrationShoeError;
+
+  /// No description provided for @calibrationCommandFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send command: {error}'**
+  String calibrationCommandFailed(String error);
+
+  /// No description provided for @calibrationDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attitude Calibration'**
+  String get calibrationDialogTitle;
+
+  /// No description provided for @calibrationBleDisconnectedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoe not connected via BLE. Please establish a connection before starting calibration.'**
+  String get calibrationBleDisconnectedWarning;
+
+  /// No description provided for @calibrationInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Place the shoe on a flat, horizontal surface (sole completely flat).\n\n2. Click \"Start\". The shoe must remain completely still for 4 seconds.\n\n3. A double vibration will confirm success and persistence in memory.'**
+  String get calibrationInstructions;
+
+  /// No description provided for @calibrationMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring attitude...\nDo not move the shoe.'**
+  String get calibrationMeasuring;
+
+  /// No description provided for @calibrationRemainingSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s remaining'**
+  String calibrationRemainingSeconds(String seconds);
+
+  /// No description provided for @calibrationSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration successful!\nGravity alignment is now saved.'**
+  String get calibrationSuccessMessage;
+
+  /// No description provided for @calibrationFailedFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration failed.'**
+  String get calibrationFailedFallback;
+
+  /// No description provided for @calibrationStartButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get calibrationStartButton;
+
+  /// No description provided for @calibrationFinishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get calibrationFinishButton;
+
+  /// No description provided for @logExportCopiedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs copied to clipboard!'**
+  String get logExportCopiedSnack;
+
+  /// No description provided for @logExportEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'HealthKicks Event Logs - {deviceId} - {date}'**
+  String logExportEmailSubject(String deviceId, String date);
+
+  /// No description provided for @logExportEmailFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open email app. Logs have been copied to clipboard.'**
+  String get logExportEmailFailedSnack;
+
+  /// No description provided for @logExportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Logs'**
+  String get logExportDialogTitle;
+
+  /// No description provided for @logExportEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {count} events by email.'**
+  String logExportEventCount(int count);
+
+  /// No description provided for @logExportRecipientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient (optional)'**
+  String get logExportRecipientLabel;
+
+  /// No description provided for @logExportRecipientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. support@healthkicks.fr'**
+  String get logExportRecipientHint;
+
+  /// No description provided for @logExportCopyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get logExportCopyButton;
+
+  /// No description provided for @logExportSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get logExportSendButton;
+
+  /// No description provided for @studioCaptureSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture completed successfully'**
+  String get studioCaptureSuccessMessage;
+
+  /// No description provided for @studioDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio Recording'**
+  String get studioDialogTitle;
+
+  /// No description provided for @studioRecentlyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get studioRecentlyUsed;
+
+  /// No description provided for @studioCustomLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom label'**
+  String get studioCustomLabelField;
+
+  /// No description provided for @studioCustomLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. jump_rope, squat...'**
+  String get studioCustomLabelHint;
+
+  /// No description provided for @studioDurationFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration: 5 seconds'**
+  String get studioDurationFixed;
 }
 
 class _AppLocalizationsDelegate

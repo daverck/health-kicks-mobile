@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../models/log_entry_model.dart';
 import '../../services/log_export_service.dart';
 
@@ -51,11 +52,12 @@ class _LogExportDialogState extends State<LogExportDialog> {
 
   Future<void> _handleCopy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = appLocalizationsOf(context);
     Navigator.of(context).pop();
     await LogExportService.copyToClipboard(_logText);
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Logs copiés dans le presse-papier !'),
+      SnackBar(
+        content: Text(l10n.logExportCopiedSnack),
         backgroundColor: Colors.teal,
       ),
     );
@@ -63,11 +65,14 @@ class _LogExportDialogState extends State<LogExportDialog> {
 
   Future<void> _handleSend(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = appLocalizationsOf(context);
     final recipient = _recipientController.text.trim();
     Navigator.of(context).pop();
 
-    final subject =
-        'Journal d\'événements HealthKicks - ${widget.deviceId} - ${DateTime.now().toIso8601String().substring(0, 10)}';
+    final subject = l10n.logExportEmailSubject(
+      widget.deviceId,
+      DateTime.now().toIso8601String().substring(0, 10),
+    );
     final success = await LogExportService.sendEmail(
       recipient: recipient,
       subject: subject,
@@ -77,10 +82,8 @@ class _LogExportDialogState extends State<LogExportDialog> {
     if (!success) {
       await LogExportService.copyToClipboard(_logText);
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Impossible d\'ouvrir l\'application email. Les logs ont été copiés dans le presse-papier.',
-          ),
+        SnackBar(
+          content: Text(l10n.logExportEmailFailedSnack),
           backgroundColor: Colors.orange,
         ),
       );
@@ -89,12 +92,13 @@ class _LogExportDialogState extends State<LogExportDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = appLocalizationsOf(context);
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.email_outlined),
-          SizedBox(width: 8),
-          Text('Export du Journal'),
+          const Icon(Icons.email_outlined),
+          const SizedBox(width: 8),
+          Text(l10n.logExportDialogTitle),
         ],
       ),
       content: SingleChildScrollView(
@@ -103,18 +107,18 @@ class _LogExportDialogState extends State<LogExportDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Envoyer les ${widget.logs.length} événements par email.',
+              l10n.logExportEventCount(widget.logs.length),
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _recipientController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Destinataire (optionnel)',
-                hintText: 'ex: support@healthkicks.fr',
-                prefixIcon: Icon(Icons.alternate_email, size: 20),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.logExportRecipientLabel,
+                hintText: l10n.logExportRecipientHint,
+                prefixIcon: const Icon(Icons.alternate_email, size: 20),
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -139,12 +143,12 @@ class _LogExportDialogState extends State<LogExportDialog> {
       actions: [
         TextButton.icon(
           icon: const Icon(Icons.copy, size: 16),
-          label: const Text('Copier'),
+          label: Text(l10n.logExportCopyButton),
           onPressed: () => _handleCopy(context),
         ),
         FilledButton.icon(
           icon: const Icon(Icons.send, size: 16),
-          label: const Text('Envoyer'),
+          label: Text(l10n.logExportSendButton),
           onPressed: () => _handleSend(context),
         ),
       ],

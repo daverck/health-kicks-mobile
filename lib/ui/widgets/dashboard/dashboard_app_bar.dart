@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Top app bar for the HealthKicks gateway dashboard with quick navigation actions.
 class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -16,22 +17,23 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   void _showLogoutDialog(BuildContext context) {
     if (onLogout == null) return;
+    final l10n = appLocalizationsOf(context);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Déconnexion'),
-        content: const Text('Voulez-vous vraiment vous déconnecter de votre session HealthKicks ?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.dashboardLogoutConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
               Navigator.of(ctx).pop();
               onLogout!();
             },
-            child: const Text('Déconnexion'),
+            child: Text(l10n.logout),
           ),
         ],
       ),
@@ -40,18 +42,19 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = appLocalizationsOf(context);
     return AppBar(
       title: const Text('HealthKicks'),
       actions: [
         IconButton(
           icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Paramètres',
+          tooltip: l10n.settingsTitle,
           onPressed: onOpenSettings,
         ),
         if (onLogout != null)
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Se déconnecter',
+            tooltip: l10n.dashboardLogoutTooltip,
             onPressed: () => _showLogoutDialog(context),
           ),
       ],

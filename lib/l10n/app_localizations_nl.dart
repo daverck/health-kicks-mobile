@@ -852,4 +852,196 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get firmwareLaunchOtaButton => 'OTA-update starten';
+
+  @override
+  String get settingsFirmwareStateConnected => ' (Verbonden)';
+
+  @override
+  String get settingsFirmwareStateCached => ' (Laatst opgeslagen versie)';
+
+  @override
+  String get settingsFirmwareReadingVersion => 'Versie wordt uitgelezen...';
+
+  @override
+  String get settingsFirmwareUnavailable =>
+      'Niet beschikbaar (verbind de schoen)';
+
+  @override
+  String get settingsEventLogsSubtitle => 'Recente gebeurtenissen bekijken';
+
+  @override
+  String get dashboardLogoutConfirmMessage =>
+      'Weet u zeker dat u wilt uitloggen bij uw HealthKicks-sessie?';
+
+  @override
+  String get dashboardLogoutTooltip => 'Uitloggen';
+
+  @override
+  String get firmwareBinaryCardTitle => 'Firmware Binair Bestand (.bin)';
+
+  @override
+  String get firmwareBinaryCardDesc =>
+      'Het gedownloade bestand wordt vóór het flashen geverifieerd met een cryptografische SHA-256-hash.';
+
+  @override
+  String firmwareBinaryFileMeta(String sizeKb, String version) {
+    return '$sizeKb KB · Doel: $version';
+  }
+
+  @override
+  String firmwareSha256Verified(String hash) {
+    return 'SHA-256 geverifieerd: $hash...';
+  }
+
+  @override
+  String get firmwareSha256Invalid => 'SHA-256 ongeldig!';
+
+  @override
+  String get firmwareNoFileSelected => 'Geen bestand geselecteerd';
+
+  @override
+  String get firmwareDownloadFromCloudLabel =>
+      'Downloaden vanuit de Cloud (AWS S3) of een URL';
+
+  @override
+  String get firmwareDownloadButton => 'Downloaden';
+
+  @override
+  String get firmwareUnknownDate => 'Onbekend';
+
+  @override
+  String get firmwareCloudReleaseTitle => 'Laatste Cloud Release';
+
+  @override
+  String get firmwareCheckLatestTooltip => 'Controleren op laatste versie';
+
+  @override
+  String get firmwareCheckingCloud =>
+      'Controleren op de nieuwste versie op de server...';
+
+  @override
+  String firmwareCloudUnavailable(String error) {
+    return 'Cloudinformatie niet beschikbaar: $error';
+  }
+
+  @override
+  String firmwareNewVersionAvailable(String version) {
+    return 'Nieuwe versie beschikbaar ($version)!';
+  }
+
+  @override
+  String firmwareUpToDateBanner(String version) {
+    return 'Uw firmware is up-to-date ($version).';
+  }
+
+  @override
+  String firmwareMetaCloudVersion(String version) {
+    return '• Cloudversie: $version';
+  }
+
+  @override
+  String firmwareMetaReleaseDate(String date) {
+    return '• Publicatiedatum: $date';
+  }
+
+  @override
+  String firmwareMetaBinarySize(String sizeKb) {
+    return '• Bestandsgrootte: $sizeKb KB';
+  }
+
+  @override
+  String firmwareMetaExpectedSha256(String hash) {
+    return '• Verwachte SHA-256-hash: $hash...';
+  }
+
+  @override
+  String get calibrationShoeError => 'Kalibratiefout ontvangen van de schoen.';
+
+  @override
+  String calibrationCommandFailed(String error) {
+    return 'Verzenden van opdracht mislukt: $error';
+  }
+
+  @override
+  String get calibrationDialogTitle => 'Hellingkalibratie';
+
+  @override
+  String get calibrationBleDisconnectedWarning =>
+      'Schoen niet verbonden via BLE. Maak eerst verbinding voordat u de kalibratie start.';
+
+  @override
+  String get calibrationInstructions =>
+      '1. Plaats de schoen op een vlak, horizontaal oppervlak (zool volledig plat).\n\n2. Klik op \"Starten\". De schoen moet gedurende 4 seconden volledig stil blijven liggen.\n\n3. Een dubbele trilling bevestigt het succes en de opslag in het geheugen.';
+
+  @override
+  String get calibrationMeasuring =>
+      'Helling wordt gemeten...\nBeweeg de schoen niet.';
+
+  @override
+  String calibrationRemainingSeconds(String seconds) {
+    return 'Nog $seconds s';
+  }
+
+  @override
+  String get calibrationSuccessMessage =>
+      'Kalibratie geslaagd!\nDe zwaartekrachtuitlijning is nu opgeslagen.';
+
+  @override
+  String get calibrationFailedFallback => 'Kalibratie mislukt.';
+
+  @override
+  String get calibrationStartButton => 'Starten';
+
+  @override
+  String get calibrationFinishButton => 'Voltooien';
+
+  @override
+  String get logExportCopiedSnack => 'Logs gekopieerd naar klembord!';
+
+  @override
+  String logExportEmailSubject(String deviceId, String date) {
+    return 'HealthKicks Gebeurtenislogboek - $deviceId - $date';
+  }
+
+  @override
+  String get logExportEmailFailedSnack =>
+      'Kan e-mailapp niet openen. De logs zijn gekopieerd naar het klembord.';
+
+  @override
+  String get logExportDialogTitle => 'Logboek exporteren';
+
+  @override
+  String logExportEventCount(int count) {
+    return '$count gebeurtenissen per e-mail verzenden.';
+  }
+
+  @override
+  String get logExportRecipientLabel => 'Ontvanger (optioneel)';
+
+  @override
+  String get logExportRecipientHint => 'bijv. support@healthkicks.fr';
+
+  @override
+  String get logExportCopyButton => 'Kopiëren';
+
+  @override
+  String get logExportSendButton => 'Verzenden';
+
+  @override
+  String get studioCaptureSuccessMessage => 'Opname succesvol voltooid';
+
+  @override
+  String get studioDialogTitle => 'Studio-opname';
+
+  @override
+  String get studioRecentlyUsed => 'Recent gebruikt';
+
+  @override
+  String get studioCustomLabelField => 'Aangepast label';
+
+  @override
+  String get studioCustomLabelHint => 'Bijv. touwtjespringen, squat...';
+
+  @override
+  String get studioDurationFixed => 'Duur: 5 seconden';
 }

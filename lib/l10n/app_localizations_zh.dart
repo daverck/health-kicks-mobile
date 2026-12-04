@@ -817,4 +817,187 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get firmwareLaunchOtaButton => '开始 OTA 固件升级';
+
+  @override
+  String get settingsFirmwareStateConnected => '（已连接）';
+
+  @override
+  String get settingsFirmwareStateCached => '（上次缓存版本）';
+
+  @override
+  String get settingsFirmwareReadingVersion => '正在读取版本...';
+
+  @override
+  String get settingsFirmwareUnavailable => '不可用（请连接智能鞋）';
+
+  @override
+  String get settingsEventLogsSubtitle => '查看最近事件';
+
+  @override
+  String get dashboardLogoutConfirmMessage => '确定要退出当前 HealthKicks 会话吗？';
+
+  @override
+  String get dashboardLogoutTooltip => '退出登录';
+
+  @override
+  String get firmwareBinaryCardTitle => '固件二进制文件 (.bin)';
+
+  @override
+  String get firmwareBinaryCardDesc => '下载的文件将在刷写前通过加密 SHA-256 摘要进行校验。';
+
+  @override
+  String firmwareBinaryFileMeta(String sizeKb, String version) {
+    return '$sizeKb KB · 目标版本：$version';
+  }
+
+  @override
+  String firmwareSha256Verified(String hash) {
+    return 'SHA-256 校验通过：$hash...';
+  }
+
+  @override
+  String get firmwareSha256Invalid => 'SHA-256 校验失败！';
+
+  @override
+  String get firmwareNoFileSelected => '未选择文件';
+
+  @override
+  String get firmwareDownloadFromCloudLabel => '从云端 (AWS S3) 或 URL 下载';
+
+  @override
+  String get firmwareDownloadButton => '下载';
+
+  @override
+  String get firmwareUnknownDate => '未知';
+
+  @override
+  String get firmwareCloudReleaseTitle => '最新云端版本';
+
+  @override
+  String get firmwareCheckLatestTooltip => '检查最新版本';
+
+  @override
+  String get firmwareCheckingCloud => '正在服务器上检查最新版本...';
+
+  @override
+  String firmwareCloudUnavailable(String error) {
+    return '云端信息不可用：$error';
+  }
+
+  @override
+  String firmwareNewVersionAvailable(String version) {
+    return '发现新版本（$version）！';
+  }
+
+  @override
+  String firmwareUpToDateBanner(String version) {
+    return '您的固件已是最新版本（$version）。';
+  }
+
+  @override
+  String firmwareMetaCloudVersion(String version) {
+    return '• 云端版本：$version';
+  }
+
+  @override
+  String firmwareMetaReleaseDate(String date) {
+    return '• 发布日期：$date';
+  }
+
+  @override
+  String firmwareMetaBinarySize(String sizeKb) {
+    return '• 二进制大小：$sizeKb KB';
+  }
+
+  @override
+  String firmwareMetaExpectedSha256(String hash) {
+    return '• 预期 SHA-256 摘要：$hash...';
+  }
+
+  @override
+  String get calibrationShoeError => '收到来自智能鞋的校准错误。';
+
+  @override
+  String calibrationCommandFailed(String error) {
+    return '发送指令失败：$error';
+  }
+
+  @override
+  String get calibrationDialogTitle => '姿态校准';
+
+  @override
+  String get calibrationBleDisconnectedWarning => '智能鞋未通过蓝牙连接。请先建立连接再开始校准。';
+
+  @override
+  String get calibrationInstructions =>
+      '1. 将智能鞋平放在水平平面上（鞋底完全放平）。\n\n2. 点击“开始”。智能鞋必须保持完全静止 4 秒钟。\n\n3. 双次震动将确认校准成功并保存至内存。';
+
+  @override
+  String get calibrationMeasuring => '正在测量姿态...\n请勿移动智能鞋。';
+
+  @override
+  String calibrationRemainingSeconds(String seconds) {
+    return '剩余 $seconds 秒';
+  }
+
+  @override
+  String get calibrationSuccessMessage => '校准成功！\n重力对齐配置已保存。';
+
+  @override
+  String get calibrationFailedFallback => '校准失败。';
+
+  @override
+  String get calibrationStartButton => '开始';
+
+  @override
+  String get calibrationFinishButton => '完成';
+
+  @override
+  String get logExportCopiedSnack => '日志已复制到剪贴板！';
+
+  @override
+  String logExportEmailSubject(String deviceId, String date) {
+    return 'HealthKicks 事件日志 - $deviceId - $date';
+  }
+
+  @override
+  String get logExportEmailFailedSnack => '无法打开邮件应用。日志已复制到剪贴板。';
+
+  @override
+  String get logExportDialogTitle => '导出日志';
+
+  @override
+  String logExportEventCount(int count) {
+    return '通过邮件发送 $count 条事件。';
+  }
+
+  @override
+  String get logExportRecipientLabel => '收件人（可选）';
+
+  @override
+  String get logExportRecipientHint => '例如：support@healthkicks.fr';
+
+  @override
+  String get logExportCopyButton => '复制';
+
+  @override
+  String get logExportSendButton => '发送';
+
+  @override
+  String get studioCaptureSuccessMessage => '采集成功完成';
+
+  @override
+  String get studioDialogTitle => 'Studio 录制';
+
+  @override
+  String get studioRecentlyUsed => '最近使用';
+
+  @override
+  String get studioCustomLabelField => '自定义标签';
+
+  @override
+  String get studioCustomLabelHint => '例如：跳绳、深蹲...';
+
+  @override
+  String get studioDurationFixed => '时长：5 秒';
 }

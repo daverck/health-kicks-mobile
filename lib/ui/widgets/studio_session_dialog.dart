@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../models/studio_activity_option.dart';
 import '../../services/studio/studio_api_service.dart';
 import 'common/activity_svg_icon.dart';
@@ -182,6 +183,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
 
   Future<void> _onConfirm() async {
     if (_isStarting) return;
+    final successMsg = appLocalizationsOf(context).studioCaptureSuccessMessage;
     setState(() {
       _isStarting = true;
       _successMessage = null;
@@ -207,7 +209,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
       );
       if (result != false && mounted) {
         setState(() {
-          _successMessage = 'Capture réalisée avec succès';
+          _successMessage = successMsg;
           _datasetStats = _datasetStats.incrementPendingForLabel(
             label,
             durationSec: StudioSessionDialog.fixedDurationSec,
@@ -248,16 +250,17 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 22),
-          SizedBox(width: 8),
+          const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 22),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Enregistrement Studio',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              l10n.studioDialogTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -268,7 +271,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Type d\'activité',
+              l10n.studioActivityType,
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.primary,
@@ -327,7 +330,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
             if (_recentActivityKeys.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                'Récemment utilisés',
+                l10n.studioRecentlyUsed,
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -382,8 +385,8 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
                 controller: _customLabelController,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Libellé personnalisé',
-                  hintText: 'Ex: saut_a_la_corde, squat...',
+                  labelText: l10n.studioCustomLabelField,
+                  hintText: l10n.studioCustomLabelHint,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -399,7 +402,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
                     size: 16, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
-                  'Durée : 5 secondes',
+                  l10n.studioDurationFixed,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -439,7 +442,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Fermer'),
+          child: Text(l10n.close),
         ),
         FilledButton.icon(
           onPressed: _isStarting ? null : _onConfirm,
@@ -450,7 +453,7 @@ class _StudioSessionDialogState extends State<StudioSessionDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.play_arrow, size: 18),
-          label: const Text("Démarrer l'enregistrement"),
+          label: Text(l10n.studioStartRecording),
         ),
       ],
     );

@@ -845,4 +845,193 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get firmwareLaunchOtaButton => 'بدء التحديث عبر الهواء (OTA)';
+
+  @override
+  String get settingsFirmwareStateConnected => ' (متصل)';
+
+  @override
+  String get settingsFirmwareStateCached => ' (آخر إصدار محفوظ)';
+
+  @override
+  String get settingsFirmwareReadingVersion => 'جارٍ قراءة الإصدار...';
+
+  @override
+  String get settingsFirmwareUnavailable => 'غير متاح (قم بتوصيل الحذاء)';
+
+  @override
+  String get settingsEventLogsSubtitle => 'عرض الأحداث الأخيرة';
+
+  @override
+  String get dashboardLogoutConfirmMessage =>
+      'هل أنت متأكد من رغبتك في تسجيل الخروج من جلسة HealthKicks؟';
+
+  @override
+  String get dashboardLogoutTooltip => 'تسجيل الخروج';
+
+  @override
+  String get firmwareBinaryCardTitle => 'ملف البرنامج الثابت الثنائي (.bin)';
+
+  @override
+  String get firmwareBinaryCardDesc =>
+      'سيتم التحقق من الملف الذي تم تنزيله عبر بصمة SHA-256 التشفيرية قبل التثبيت.';
+
+  @override
+  String firmwareBinaryFileMeta(String sizeKb, String version) {
+    return '$sizeKb كيلوبايت · الهدف: $version';
+  }
+
+  @override
+  String firmwareSha256Verified(String hash) {
+    return 'تم التحقق من SHA-256: $hash...';
+  }
+
+  @override
+  String get firmwareSha256Invalid => 'بصمة SHA-256 غير مطابقة!';
+
+  @override
+  String get firmwareNoFileSelected => 'لم يتم تحديد أي ملف';
+
+  @override
+  String get firmwareDownloadFromCloudLabel =>
+      'التنزيل من السحابة (AWS S3) أو عبر رابط URL';
+
+  @override
+  String get firmwareDownloadButton => 'تنزيل';
+
+  @override
+  String get firmwareUnknownDate => 'غير معروف';
+
+  @override
+  String get firmwareCloudReleaseTitle => 'أحدث إصدار سحابي';
+
+  @override
+  String get firmwareCheckLatestTooltip => 'التحقق من أحدث إصدار';
+
+  @override
+  String get firmwareCheckingCloud => 'جارٍ البحث عن أحدث إصدار على الخادم...';
+
+  @override
+  String firmwareCloudUnavailable(String error) {
+    return 'المعلومات السحابية غير متاحة: $error';
+  }
+
+  @override
+  String firmwareNewVersionAvailable(String version) {
+    return 'يتوفر إصدار جديد ($version)!';
+  }
+
+  @override
+  String firmwareUpToDateBanner(String version) {
+    return 'البرنامج الثابت لديك محدّث ($version).';
+  }
+
+  @override
+  String firmwareMetaCloudVersion(String version) {
+    return '• الإصدار السحابي: $version';
+  }
+
+  @override
+  String firmwareMetaReleaseDate(String date) {
+    return '• تاريخ الإصدار: $date';
+  }
+
+  @override
+  String firmwareMetaBinarySize(String sizeKb) {
+    return '• حجم الملف الثنائي: $sizeKb كيلوبايت';
+  }
+
+  @override
+  String firmwareMetaExpectedSha256(String hash) {
+    return '• بصمة SHA-256 المتوقعة: $hash...';
+  }
+
+  @override
+  String get calibrationShoeError => 'تم استلام خطأ في المعايرة من الحذاء.';
+
+  @override
+  String calibrationCommandFailed(String error) {
+    return 'فشل إرسال الأمر: $error';
+  }
+
+  @override
+  String get calibrationDialogTitle => 'معايرة الميل';
+
+  @override
+  String get calibrationBleDisconnectedWarning =>
+      'الحذاء غير متصل عبر BLE. يرجى إنشاء الاتصال قبل بدء المعايرة.';
+
+  @override
+  String get calibrationInstructions =>
+      '1. ضع الحذاء على سطح مستوٍ وأفقي (النعل مسطح تماماً).\n\n2. انقر على \"بدء\". يجب أن يظل الحذاء ثابتاً تماماً لمدة 4 ثوانٍ.\n\n3. سيعمل اهتزاز مزدوج على تأكيد النجاح والحفظ في الذاكرة.';
+
+  @override
+  String get calibrationMeasuring => 'جارٍ قياس الميل...\nلا تحرك الحذاء.';
+
+  @override
+  String calibrationRemainingSeconds(String seconds) {
+    return 'المتبقي $seconds ثانية';
+  }
+
+  @override
+  String get calibrationSuccessMessage =>
+      'تمت المعايرة بنجاح!\nتم حفظ محاذاة الجاذبية الآن.';
+
+  @override
+  String get calibrationFailedFallback => 'فشلت المعايرة.';
+
+  @override
+  String get calibrationStartButton => 'بدء';
+
+  @override
+  String get calibrationFinishButton => 'إنهاء';
+
+  @override
+  String get logExportCopiedSnack => 'تم نسخ السجلات إلى الحافظة!';
+
+  @override
+  String logExportEmailSubject(String deviceId, String date) {
+    return 'سجل أحداث HealthKicks - $deviceId - $date';
+  }
+
+  @override
+  String get logExportEmailFailedSnack =>
+      'تعذر فتح تطبيق البريد الإلكتروني. تم نسخ السجلات إلى الحافظة.';
+
+  @override
+  String get logExportDialogTitle => 'تصدير السجل';
+
+  @override
+  String logExportEventCount(int count) {
+    return 'إرسال $count أحداث عبر البريد الإلكتروني.';
+  }
+
+  @override
+  String get logExportRecipientLabel => 'المستلم (اختياري)';
+
+  @override
+  String get logExportRecipientHint => 'مثال: support@healthkicks.fr';
+
+  @override
+  String get logExportCopyButton => 'نسخ';
+
+  @override
+  String get logExportSendButton => 'إرسال';
+
+  @override
+  String get studioCaptureSuccessMessage => 'تم التقاط التسجيل بنجاح';
+
+  @override
+  String get studioDialogTitle => 'تسجيل الاستوديو';
+
+  @override
+  String get studioRecentlyUsed => 'المستخدمة مؤخراً';
+
+  @override
+  String get studioCustomLabelField => 'تسمية مخصصة';
+
+  @override
+  String get studioCustomLabelHint => 'مثال: نط_الحبل، القرفصاء...';
+
+  @override
+  String get studioDurationFixed => 'المدة: 5 ثوانٍ';
 }

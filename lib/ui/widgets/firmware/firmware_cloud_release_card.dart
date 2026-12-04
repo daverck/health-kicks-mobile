@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../models/firmware_release_model.dart';
 
 /// Card showing latest official firmware release from Cloud backend/GitHub with metadata and comparison badge.
@@ -20,8 +21,8 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
     this.onCheckCloud,
   });
 
-  String _formatDateTime(DateTime? dt) {
-    if (dt == null) return 'Inconnue';
+  String _formatDateTime(DateTime? dt, AppLocalizations l10n) {
+    if (dt == null) return l10n.firmwareUnknownDate;
     final local = dt.toLocal();
     final d = local.day.toString().padLeft(2, '0');
     final m = local.month.toString().padLeft(2, '0');
@@ -34,6 +35,7 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appLocalizationsOf(context);
 
     return Card(
       elevation: 1,
@@ -51,13 +53,13 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
                     Icon(Icons.cloud_sync_outlined, color: theme.colorScheme.primary),
                     const SizedBox(width: 8),
                     Text(
-                      'Dernière Release Cloud',
+                      l10n.firmwareCloudReleaseTitle,
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 IconButton(
-                  tooltip: 'Vérifier la dernière version',
+                  tooltip: l10n.firmwareCheckLatestTooltip,
                   icon: isCheckingCloud
                       ? const SizedBox(
                           width: 16,
@@ -71,9 +73,9 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (isCheckingCloud)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.0),
-                child: Text('Recherche de la dernière version sur le serveur...'),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Text(l10n.firmwareCheckingCloud),
               )
             else if (cloudCheckError != null)
               Container(
@@ -84,7 +86,7 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
                   border: Border.all(color: Colors.amber.shade700),
                 ),
                 child: Text(
-                  'Information Cloud indisponible : $cloudCheckError',
+                  l10n.firmwareCloudUnavailable(cloudCheckError!),
                   style: TextStyle(fontSize: 12, color: Colors.amber.shade900),
                 ),
               )
@@ -103,7 +105,7 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Nouvelle version disponible (${cloudRelease!.version}) !',
+                          l10n.firmwareNewVersionAvailable(cloudRelease!.version),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -128,7 +130,7 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Votre firmware est à jour ($installedVersion).',
+                          l10n.firmwareUpToDateBanner(installedVersion),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -141,10 +143,10 @@ class FirmwareCloudReleaseCard extends StatelessWidget {
                 ),
               const SizedBox(height: 10),
               Text(
-                '• Version Cloud : ${cloudRelease!.version}\n'
-                '• Date de publication : ${_formatDateTime(cloudRelease!.releaseDate)}\n'
-                '• Taille du binaire : ${(cloudRelease!.sizeBytes / 1024).toStringAsFixed(1)} Ko'
-                '${cloudRelease!.sha256.isNotEmpty ? '\n• Empreinte SHA-256 attendue : ${cloudRelease!.sha256.substring(0, 16)}...' : ''}',
+                '${l10n.firmwareMetaCloudVersion(cloudRelease!.version)}\n'
+                '${l10n.firmwareMetaReleaseDate(_formatDateTime(cloudRelease!.releaseDate, l10n))}\n'
+                '${l10n.firmwareMetaBinarySize((cloudRelease!.sizeBytes / 1024).toStringAsFixed(1))}'
+                '${cloudRelease!.sha256.isNotEmpty ? '\n${l10n.firmwareMetaExpectedSha256(cloudRelease!.sha256.substring(0, 16))}' : ''}',
                 style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
               ),
             ],
