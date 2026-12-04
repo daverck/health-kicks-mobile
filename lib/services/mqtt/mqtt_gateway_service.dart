@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
+
 import '../../core/aws/sigv4_signer.dart';
 import '../../models/activity_detection_model.dart';
 import '../../models/fall_alert_model.dart';
@@ -12,7 +13,9 @@ import '../../models/studio_command_model.dart';
 import '../../models/studio_session_model.dart';
 import '../auth/auth_service.dart';
 import '../auth/iot_credentials_repository.dart';
-import '../auth/token_storage_service.dart';
+import 'mqtt_identity_resolver.dart';
+import 'mqtt_message_router.dart';
+import 'mqtt_reconnect_scheduler.dart';
 
 typedef MqttLogCallback = void Function(String message, {bool isError});
 
@@ -29,63 +32,36 @@ class MqttGatewayService {
   final VoidCallback? onConnectionRestored;
   final VoidCallback? onConnectionLost;
 
+  final MqttIdentityResolver _identityResolver;
+  final MqttReconnectScheduler _reconnectScheduler;
+  final MqttMessageRouter _messageRouter;
+
   MqttServerClient? _client;
   String? _effectiveUserId;
   bool _isConnected = false;
   bool _isConnecting = false;
   bool _isDisposed = false;
-  Timer? _reconnectTimer;
-  int _reconnectAttempts = 0;
-  static const int _maxReconnectDelaySec = 30;
+  StreamSubscription? _updatesSub;
 
   bool get isConnected =>
       _isConnected &&
       _client != null &&
       _client!.connectionStatus?.state == MqttConnectionState.connected;
 
-  String? get effectiveUserId {
-    if (_effectiveUserId != null && _effectiveUserId!.isNotEmpty) {
-      return _effectiveUserId;
-    }
-    final authUser = authUserProvider?.call() ??
-        authService?.currentUser ??
-        credentialsRepository.authService?.currentUser;
-    if (authUser != null && authUser.uuid.isNotEmpty) {
-      return authUser.uuid;
-    }
-    final credsUser = credentialsRepository.currentCredentials?.userUuid;
-    if (credsUser != null && credsUser.isNotEmpty) {
-      return credsUser;
-    }
-    return userId;
-  }
+  String? get effectiveUserId => _identityResolver.resolveEffectiveUserIdSync(
+        cachedUserId: _effectiveUserId,
+        configuredUserId: userId,
+        authUserProvider: authUserProvider,
+        authService: authService,
+        credentialsRepository: credentialsRepository,
+      );
 
-  static final RegExp _uuidRegex = RegExp(
-    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-  );
-
-  static bool _isUuid(String? str) {
-    if (str == null || str.isEmpty) return false;
-    return _uuidRegex.hasMatch(str.trim());
-  }
-
-  final _hapticCommandsController = StreamController<HapticCommandModel>.broadcast();
-  Stream<HapticCommandModel> get hapticCommandStream => _hapticCommandsController.stream;
-
-  final _studioCommandsController = StreamController<StudioCommandModel>.broadcast();
-  Stream<StudioCommandModel> get studioCommandStream => _studioCommandsController.stream;
-
-  final _fallAlertStatusController = StreamController<FallAlertStatusModel>.broadcast();
-  Stream<FallAlertStatusModel> get fallAlertStatusStream => _fallAlertStatusController.stream;
-
-  StreamSubscription? _updatesSub;
+  Stream<HapticCommandModel> get hapticCommandStream => _messageRouter.hapticCommandStream;
+  Stream<StudioCommandModel> get studioCommandStream => _messageRouter.studioCommandStream;
+  Stream<FallAlertStatusModel> get fallAlertStatusStream => _messageRouter.fallAlertStatusStream;
 
   /// Generates a cryptographically random 8-character hexadecimal nonce for MQTT session scoping.
-  static String generateSessionNonce() {
-    final rand = Random.secure();
-    final bytes = List<int>.generate(4, (_) => rand.nextInt(256));
-    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-  }
+  static String generateSessionNonce() => MqttIdentityResolver.generateSessionNonce();
 
   MqttGatewayService({
     required this.deviceId,
@@ -97,9 +73,15 @@ class MqttGatewayService {
     this.onLog,
     this.onConnectionRestored,
     this.onConnectionLost,
-  }) : clientId = clientId ??
+    MqttIdentityResolver? identityResolver,
+    MqttReconnectScheduler? reconnectScheduler,
+    MqttMessageRouter? messageRouter,
+  })  : _identityResolver = identityResolver ?? MqttIdentityResolver(),
+        _reconnectScheduler = reconnectScheduler ?? MqttReconnectScheduler(),
+        _messageRouter = messageRouter ?? MqttMessageRouter(),
+        clientId = clientId ??
             (userId != null && userId.isNotEmpty
-                ? 'healthkicks-mobile-$userId-${generateSessionNonce()}'
+                ? 'healthkicks-mobile-$userId-${MqttIdentityResolver.generateSessionNonce()}'
                 : '');
 
   /// Establishes secure MQTT connection to AWS IoT Core via WebSockets SigV4 on port 443.
@@ -107,24 +89,13 @@ class MqttGatewayService {
     final log = onLog ?? this.onLog;
     if (_isDisposed) return false;
     if (_isConnecting) {
-      log?.call('Connexion MQTT déjà en cours de négociation.', isError: false);
+      log?.call('MQTT connection negotiation already in progress.', isError: false);
       return false;
     }
     _isConnecting = true;
 
-    // 1. Clean up cleanly before any new connect() invocation
-    _reconnectTimer?.cancel();
-    _reconnectTimer = null;
-    if (_client != null) {
-      try {
-        _client!.onDisconnected = null;
-        _client!.onAutoReconnect = null;
-        _client!.onAutoReconnected = null;
-        _client!.disconnect();
-      } catch (_) {}
-      _client = null;
-      await Future.delayed(const Duration(milliseconds: 300));
-    }
+    _reconnectScheduler.cancel();
+    await _teardownExistingClient();
 
     log?.call('Fetching STS credentials from backend...', isError: false);
 
@@ -141,50 +112,15 @@ class MqttGatewayService {
         isError: false,
       );
 
-      var resolvedUserId = '';
+      final resolvedUserId = await _identityResolver.resolveConnectUserId(
+        credentials: creds,
+        configuredUserId: userId,
+        authUserProvider: authUserProvider,
+        authService: authService,
+        credentialsRepository: credentialsRepository,
+      );
 
-      final authUser = authUserProvider?.call() ??
-          authService?.currentUser ??
-          credentialsRepository.authService?.currentUser;
-
-      // 1. Explicit UUID from AuthUser
-      if (authUser != null && authUser.uuid.isNotEmpty) {
-        resolvedUserId = authUser.uuid;
-      }
-      // 2. Explicit userUuid from STS credentials
-      if (resolvedUserId.isEmpty && creds.userUuid != null && creds.userUuid!.isNotEmpty) {
-        resolvedUserId = creds.userUuid!;
-      }
-      // 3. Check if passed userId is a UUID
-      if (resolvedUserId.isEmpty && userId != null && _isUuid(userId)) {
-        resolvedUserId = userId!;
-      }
-      // 4. Check if JWT 'sub' claim from tokenStorage is a UUID
-      if (resolvedUserId.isEmpty) {
-        try {
-          final tokenStorage = credentialsRepository.tokenStorage ?? TokenStorageService();
-          final tokenUserId = await tokenStorage.getUserIdFromToken();
-          if (tokenUserId != null && _isUuid(tokenUserId)) {
-            resolvedUserId = tokenUserId;
-          }
-        } catch (_) {}
-      }
-      // 5. Fallback to passed userId
-      if (resolvedUserId.isEmpty && userId != null && userId!.isNotEmpty) {
-        resolvedUserId = userId!;
-      }
-      // 6. Fallback to tokenStorage any sub
-      if (resolvedUserId.isEmpty) {
-        try {
-          final tokenStorage = credentialsRepository.tokenStorage ?? TokenStorageService();
-          final tokenUserId = await tokenStorage.getUserIdFromToken();
-          if (tokenUserId != null && tokenUserId.isNotEmpty) {
-            resolvedUserId = tokenUserId;
-          }
-        } catch (_) {}
-      }
-
-      if (resolvedUserId.isEmpty || resolvedUserId == 'unknown') {
+      if (resolvedUserId == null) {
         log?.call(
           'Connection rejected: no valid userId or session unresolved. Aborting to preserve multi-tenant isolation.',
           isError: true,
@@ -194,67 +130,23 @@ class MqttGatewayService {
       }
 
       _effectiveUserId = resolvedUserId;
-
-      final effectiveClientId = (clientId.isNotEmpty &&
-              (clientId.startsWith('healthkicks-mobile-$resolvedUserId') ||
-                  clientId.startsWith('healthkicks-session-$resolvedUserId')))
-          ? clientId
-          : 'healthkicks-mobile-$resolvedUserId-${generateSessionNonce()}';
-
-      final lwtTopic = 'healthkicks/v1/users/$resolvedUserId/gateway-status';
-      final lwtPayload = jsonEncode({
-        'user_uuid': resolvedUserId,
-        'user_id': resolvedUserId,
-        'state': 'offline',
-        'gateway': 'mobile',
-      });
-
-      _client = MqttServerClient.withPort(
-        signedWssUrl,
-        effectiveClientId,
-        443,
+      final effectiveClientId = _identityResolver.resolveEffectiveClientId(
+        configuredClientId: clientId,
+        resolvedUserId: resolvedUserId,
       );
 
-      _client!.websocketProtocols = MqttClientConstants.protocolsSingleDefault;
-      _client!.setProtocolV311();
-      _client!.useWebSocket = true;
-      _client!.secure = false;
-      _client!.keepAlivePeriod = 30;
-      _client!.autoReconnect = false;
-      _client!.logging(on: false);
-
-      _client!.onConnected = () {
-        _isConnected = true;
-        _reconnectAttempts = 0;
-        log?.call('WebSocket connected to AWS IoT Core.', isError: false);
-        onConnectionRestored?.call();
-      };
-      _client!.onDisconnected = () {
-        final returnCode = _client?.connectionStatus?.returnCode;
-        final origin = _client?.connectionStatus?.disconnectionOrigin;
-        _isConnected = false;
-        log?.call(
-          'WebSocket disconnected from AWS IoT Core (code: $returnCode, origin: $origin).',
-          isError: true,
-        );
-        onConnectionLost?.call();
-        _scheduleManagedReconnect();
-      };
-
-      final connMessage = MqttConnectMessage()
-          .withClientIdentifier(effectiveClientId)
-          .startClean()
-          .withWillTopic(lwtTopic)
-          .withWillMessage(lwtPayload)
-          .withWillQos(MqttQos.atLeastOnce);
-
-      _client!.connectionMessage = connMessage;
+      _client = _buildConfiguredClient(
+        signedWssUrl: signedWssUrl,
+        effectiveClientId: effectiveClientId,
+        resolvedUserId: resolvedUserId,
+        log: log,
+      );
 
       final status = await _client!.connect();
       _isConnected = status?.state == MqttConnectionState.connected;
 
       if (_isConnected) {
-        _reconnectAttempts = 0;
+        _reconnectScheduler.reset();
         _isConnecting = false;
         log?.call('Connected successfully to AWS IoT Core via SigV4 WebSockets.', isError: false);
         _subscribeToCommands();
@@ -276,38 +168,102 @@ class MqttGatewayService {
     }
   }
 
+  Future<void> _teardownExistingClient() async {
+    if (_client == null) return;
+    try {
+      _client!.onDisconnected = null;
+      _client!.onAutoReconnect = null;
+      _client!.onAutoReconnected = null;
+      _client!.disconnect();
+    } catch (_) {}
+    _client = null;
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  }
+
+  MqttServerClient _buildConfiguredClient({
+    required String signedWssUrl,
+    required String effectiveClientId,
+    required String resolvedUserId,
+    required MqttLogCallback? log,
+  }) {
+    final lwtTopic = MqttTopics.userGatewayStatus(resolvedUserId);
+    final lwtPayload = jsonEncode({
+      'user_uuid': resolvedUserId,
+      'user_id': resolvedUserId,
+      'state': 'offline',
+      'gateway': 'mobile',
+    });
+
+    final client = MqttServerClient.withPort(signedWssUrl, effectiveClientId, 443)
+      ..websocketProtocols = MqttClientConstants.protocolsSingleDefault
+      ..setProtocolV311()
+      ..useWebSocket = true
+      ..secure = false
+      ..keepAlivePeriod = 30
+      ..autoReconnect = false
+      ..logging(on: false);
+
+    client.onConnected = () {
+      _isConnected = true;
+      _reconnectScheduler.reset();
+      log?.call('WebSocket connected to AWS IoT Core.', isError: false);
+      onConnectionRestored?.call();
+    };
+    client.onDisconnected = () {
+      final returnCode = _client?.connectionStatus?.returnCode;
+      final origin = _client?.connectionStatus?.disconnectionOrigin;
+      _isConnected = false;
+      log?.call(
+        'WebSocket disconnected from AWS IoT Core (code: $returnCode, origin: $origin).',
+        isError: true,
+      );
+      onConnectionLost?.call();
+      _scheduleManagedReconnect();
+    };
+
+    client.connectionMessage = MqttConnectMessage()
+        .withClientIdentifier(effectiveClientId)
+        .startClean()
+        .withWillTopic(lwtTopic)
+        .withWillMessage(lwtPayload)
+        .withWillQos(MqttQos.atLeastOnce);
+
+    return client;
+  }
+
   void _scheduleManagedReconnect() {
     if (_isDisposed || _isConnecting) return;
-    _reconnectTimer?.cancel();
-
-    _reconnectAttempts++;
-    final delaySec = min(pow(2, _reconnectAttempts).toInt(), _maxReconnectDelaySec);
-    onLog?.call(
-      'Reconnexion MQTT planifiée dans ${delaySec}s (tentative #$_reconnectAttempts)...',
-      isError: false,
+    _reconnectScheduler.schedule(
+      onScheduled: (delaySec, attempt) {
+        onLog?.call(
+          'MQTT reconnection scheduled in ${delaySec}s (attempt #$attempt)...',
+          isError: false,
+        );
+      },
+      onAttempt: () async {
+        if (_isDisposed || _isConnected || _isConnecting) return;
+        onLog?.call('Attempting MQTT reconnection...', isError: false);
+        await connect();
+      },
     );
-
-    _reconnectTimer = Timer(Duration(seconds: delaySec), () async {
-      if (_isDisposed || _isConnected || _isConnecting) return;
-      onLog?.call('Tentative de reconnexion MQTT en cours...', isError: false);
-      await connect();
-    });
   }
 
   void _subscribeToCommands() {
-    final log = onLog;
-    final hapticTopic = 'healthkicks/v1/$deviceId/commands/haptic';
-    final studioStartTopic = 'healthkicks/v1/$deviceId/commands/studio/start';
+    final hapticTopic = MqttTopics.hapticCommands(deviceId);
+    final studioStartTopic = MqttTopics.studioStartCommands(deviceId);
     final uid = effectiveUserId;
 
     _client?.subscribe(hapticTopic, MqttQos.atLeastOnce);
     _client?.subscribe(studioStartTopic, MqttQos.atLeastOnce);
     if (uid != null && uid.isNotEmpty) {
-      final fallStatusTopic = 'healthkicks/v1/users/$uid/fall-alert/status';
+      final fallStatusTopic = MqttTopics.fallAlertStatus(uid);
       _client?.subscribe(fallStatusTopic, MqttQos.atLeastOnce);
-      log?.call('Active subscriptions: $hapticTopic, $studioStartTopic & $fallStatusTopic', isError: false);
+      onLog?.call(
+        'Active subscriptions: $hapticTopic, $studioStartTopic & $fallStatusTopic',
+        isError: false,
+      );
     } else {
-      log?.call('Active subscriptions: $hapticTopic & $studioStartTopic', isError: false);
+      onLog?.call('Active subscriptions: $hapticTopic & $studioStartTopic', isError: false);
     }
 
     _updatesSub?.cancel();
@@ -325,48 +281,18 @@ class MqttGatewayService {
   /// Processes an incoming MQTT message payload on [topic] and dispatches to the corresponding stream.
   @visibleForTesting
   void handleIncomingPayload(String topic, String payloadStr) {
-    final log = onLog;
-    final hapticTopic = 'healthkicks/v1/$deviceId/commands/haptic';
-    final studioStartTopic = 'healthkicks/v1/$deviceId/commands/studio/start';
-    final uid = effectiveUserId;
-    final fallStatusTopic = (uid != null && uid.isNotEmpty)
-        ? 'healthkicks/v1/users/$uid/fall-alert/status'
-        : null;
+    _messageRouter.dispatch(
+      topic: topic,
+      payloadStr: payloadStr,
+      deviceId: deviceId,
+      userId: effectiveUserId,
+      onLog: onLog,
+    );
+  }
 
-    if (topic == hapticTopic) {
-      try {
-        final jsonMap = jsonDecode(payloadStr) as Map<String, dynamic>;
-        final command = HapticCommandModel.fromJson(jsonMap);
-        _hapticCommandsController.add(command);
-      } catch (e) {
-        log?.call('Error decoding haptic command: $e', isError: true);
-      }
-    } else if (topic == studioStartTopic || topic.endsWith('/commands/studio/start')) {
-      try {
-        final jsonMap = jsonDecode(payloadStr) as Map<String, dynamic>;
-        final command = StudioCommandModel.fromJson(jsonMap);
-        log?.call(
-          'Remote Studio command received (session: ${command.sessionId}, label: ${command.label}, duration: ${command.durationSec}s)',
-          isError: false,
-        );
-        _studioCommandsController.add(command);
-      } catch (e) {
-        log?.call('Error decoding remote Studio command: $e', isError: true);
-      }
-    } else if ((fallStatusTopic != null && topic == fallStatusTopic) ||
-        topic.endsWith('/fall-alert/status')) {
-      try {
-        final jsonMap = jsonDecode(payloadStr) as Map<String, dynamic>;
-        final statusModel = FallAlertStatusModel.fromJson(jsonMap);
-        log?.call(
-          'Fall alert status received (event: ${statusModel.eventId}, state: ${statusModel.state})',
-          isError: false,
-        );
-        _fallAlertStatusController.add(statusModel);
-      } catch (e) {
-        log?.call('Error decoding fall alert status: $e', isError: true);
-      }
-    }
+  void _publishJson(String topic, Object payload) {
+    final builder = MqttClientPayloadBuilder()..addString(jsonEncode(payload));
+    _client!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
   }
 
   /// Publishes a fall alert lifecycle event (`DETECTED`, `CONFIRM`, `CANCEL`, `SMS_STATUS`) to AWS IoT Core (QoS 1).
@@ -375,11 +301,10 @@ class MqttGatewayService {
     FallAlertUplinkPayload payload, {
     String? targetUserId,
   }) async {
-    final log = onLog;
     final uid = targetUserId ?? effectiveUserId;
 
     if (!isConnected || _client == null || uid == null || uid.isEmpty) {
-      log?.call(
+      onLog?.call(
         'Unable to publish fall alert (${payload.action}): MQTT not connected or userId missing.',
         isError: false,
       );
@@ -387,20 +312,15 @@ class MqttGatewayService {
     }
 
     try {
-      final topic = 'healthkicks/v1/users/$uid/events/fall-alert';
-      final jsonString = jsonEncode(payload.toJson());
-
-      final builder = MqttClientPayloadBuilder();
-      builder.addString(jsonString);
-
-      _client!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
-      log?.call(
+      final topic = MqttTopics.fallAlertEvents(uid);
+      _publishJson(topic, payload.toJson());
+      onLog?.call(
         'Fall alert published to $topic: ${payload.action} (event_id: ${payload.eventId})',
         isError: false,
       );
       return true;
     } catch (e) {
-      log?.call('Error publishing fall alert: $e', isError: true);
+      onLog?.call('Error publishing fall alert: $e', isError: true);
       return false;
     }
   }
@@ -414,45 +334,34 @@ class MqttGatewayService {
 
   /// Publishes an activity detection event to AWS IoT Core (QoS 1).
   Future<void> publishActivityDetection(ActivityDetectionModel detection) async {
-    final log = onLog;
-
     if (!isConnected || _client == null) {
-      log?.call('Unable to publish detection: MQTT not connected.', isError: false);
+      onLog?.call('Unable to publish detection: MQTT not connected.', isError: false);
       return;
     }
 
     try {
-      final topic = 'healthkicks/v1/$deviceId/events/detection';
-      final payload = detection.toMqttPayload(deviceId);
-      final jsonString = jsonEncode(payload);
-
-      final builder = MqttClientPayloadBuilder();
-      builder.addString(jsonString);
-
-      _client!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
-      log?.call(
+      final topic = MqttTopics.activityDetections(deviceId);
+      _publishJson(topic, detection.toMqttPayload(deviceId));
+      onLog?.call(
         'Activity detection published to $topic: ${detection.eventType.toUpperCase()} (${detection.confidencePercent}%)',
         isError: false,
       );
     } catch (e) {
-      log?.call('Error publishing detection: $e', isError: true);
+      onLog?.call('Error publishing detection: $e', isError: true);
     }
   }
 
   /// Publishes reassembled Studio sessions to DynamoDB via AWS IoT Core (QoS 1).
   /// Ensures each batch stays under the 128 KB AWS limit.
   Future<void> publishStudioSession(StudioSessionModel session) async {
-    final log = onLog;
-
-    // 1. Check connection and attempt automatic reconnection if needed
     if (!isConnected || _client == null) {
-      log?.call(
+      onLog?.call(
         'Client disconnected during Studio publish. Attempting auto-reconnect...',
         isError: false,
       );
-      final connected = await connect(onLog: log);
+      final connected = await connect(onLog: onLog);
       if (!connected) {
-        log?.call(
+        onLog?.call(
           'MQTT reconnection failed: unable to publish Studio data.',
           isError: true,
         );
@@ -461,17 +370,17 @@ class MqttGatewayService {
     }
 
     if (session.readings.isEmpty) {
-      log?.call(
+      onLog?.call(
         'Warning: empty Studio session (0 samples). No batches to publish.',
         isError: true,
       );
       return;
     }
 
-    final topic = 'healthkicks/v1/$deviceId/telemetry/raw';
+    final topic = MqttTopics.rawTelemetry(deviceId);
     final chunks = session.toMqttBatchPayloads(maxReadingsPerChunk: 500);
 
-    log?.call(
+    onLog?.call(
       'Starting Studio publish (${session.readings.length} frames on $topic across ${chunks.length} batch(es))...',
       isError: false,
     );
@@ -479,18 +388,14 @@ class MqttGatewayService {
     for (int i = 0; i < chunks.length; i++) {
       final chunk = chunks[i];
       try {
-        final jsonString = jsonEncode(chunk);
-        final builder = MqttClientPayloadBuilder();
-        builder.addString(jsonString);
-
-        _client!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
+        _publishJson(topic, chunk);
         final readingCount = (chunk['readings'] as List?)?.length ?? 0;
-        log?.call(
+        onLog?.call(
           'Batch ${i + 1}/${chunks.length} published successfully ($readingCount frames)',
           isError: false,
         );
       } catch (e) {
-        log?.call(
+        onLog?.call(
           'Error publishing batch ${i + 1}/${chunks.length}: $e',
           isError: true,
         );
@@ -501,10 +406,9 @@ class MqttGatewayService {
   /// Publishes single BLE device presence status to AWS IoT Core.
   Future<void> publishDeviceStatus({required bool online, String? targetDeviceId}) async {
     final effectiveDeviceId = targetDeviceId ?? deviceId;
-    final log = onLog;
 
     if (!isConnected || _client == null) {
-      log?.call(
+      onLog?.call(
         'Device presence status ($effectiveDeviceId -> ${online ? "online" : "offline"}) ignored: MQTT client not connected (state: ${_client?.connectionStatus?.state}).',
         isError: false,
       );
@@ -512,24 +416,19 @@ class MqttGatewayService {
     }
 
     try {
-      final topic = 'healthkicks/v1/$effectiveDeviceId/status';
-      final payload = jsonEncode({
+      final topic = MqttTopics.deviceStatus(effectiveDeviceId);
+      _publishJson(topic, {
         'device_id': effectiveDeviceId,
         'state': online ? 'online' : 'offline',
         'gateway': 'mobile',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       });
-
-      final builder = MqttClientPayloadBuilder();
-      builder.addString(payload);
-
-      _client!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
-      log?.call(
+      onLog?.call(
         'Device presence status ($effectiveDeviceId -> ${online ? "online" : "offline"}) published successfully to $topic',
         isError: false,
       );
     } catch (e) {
-      log?.call(
+      onLog?.call(
         'Error publishing device presence ($effectiveDeviceId): $e',
         isError: false,
       );
@@ -545,7 +444,6 @@ class MqttGatewayService {
     required bool online,
     String? targetUserId,
   }) async {
-    final log = onLog;
     final uid = targetUserId ?? effectiveUserId;
 
     if (!isConnected || _client == null || uid == null || uid.isEmpty) {
@@ -553,32 +451,26 @@ class MqttGatewayService {
     }
 
     try {
-      final topic = 'healthkicks/v1/users/$uid/gateway-status';
-      final payload = jsonEncode({
+      final topic = MqttTopics.userGatewayStatus(uid);
+      _publishJson(topic, {
         'user_uuid': uid,
         'user_id': uid,
         'state': online ? 'online' : 'offline',
         'gateway': 'mobile',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       });
-
-      final builder = MqttClientPayloadBuilder();
-      builder.addString(payload);
-
-      _client!.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
-      log?.call(
+      onLog?.call(
         'User gateway status ($uid -> ${online ? "online" : "offline"}) published to $topic',
         isError: false,
       );
     } catch (e) {
-      log?.call('Error publishing user gateway status: $e', isError: false);
+      onLog?.call('Error publishing user gateway status: $e', isError: false);
     }
   }
 
   void disconnect() {
     _isDisposed = true;
-    _reconnectTimer?.cancel();
-    _reconnectTimer = null;
+    _reconnectScheduler.dispose();
     publishGatewayStatus(online: false);
     publishUserGatewayStatus(online: false);
     _updatesSub?.cancel();
@@ -594,8 +486,6 @@ class MqttGatewayService {
     }
     _isConnected = false;
     _isConnecting = false;
-    _hapticCommandsController.close();
-    _studioCommandsController.close();
-    _fallAlertStatusController.close();
+    _messageRouter.dispose();
   }
 }
